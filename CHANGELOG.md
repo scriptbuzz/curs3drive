@@ -1,8 +1,24 @@
 # Changelog
 
-_DRAFT - For internal use only. Last modified: 2026-11-25 12:38 EST by mbitar._
+_DRAFT - For internal use only. Last modified: 2026-12-03 17:25 EST by mbitar._
 
 This file lists the notable changes to the repository, newest first.
+
+## 2026-12-03
+
+### Added
+
+- Option 2, in the `no-vpn` folder, opens the same S3 file share without a VPN. Laptops connect through AWS Verified Access, and each user signs in with their own account through IAM Identity Center and Microsoft Entra ID. The folder has its own Terraform, tests, scripts, diagram and guides.
+- Option 2 was tested on a Mac with an Apple M4 chip. Finder opened the share, a 125 MB workbook reached S3, and the Mac Numbers spreadsheet app exported a workbook to the share.
+- Option 2's Terraform refuses to change any AWS account other than the one named in its settings.
+
+### Changed
+
+- The README explains both options, compares them, and links to each.
+- The automated checks now also validate and test option 2's Terraform.
+- The option 1 test results no longer show the test Mac's public IP address.
+- The test results now explain why 41 resources were created but 40 were deleted.
+- Option 1's proof-of-concept and production diagrams are redrawn in the official AWS style that option 2 uses, with right-angle lines. Icons that no diagram uses are removed.
 
 ## 2026-11-25
 

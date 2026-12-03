@@ -11,11 +11,15 @@ permissions:
 
 jobs:
   terraform:
-    name: Terraform format, validation and tests
+    name: Terraform format, validation and tests (${{ matrix.folder }})
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        # terraform is option 1, with a VPN. no-vpn/terraform is option 2, without a VPN.
+        folder: [terraform, no-vpn/terraform]
     defaults:
       run:
-        working-directory: terraform
+        working-directory: ${{ matrix.folder }}
     steps:
       - uses: actions/checkout@v4
 
@@ -50,7 +54,7 @@ jobs:
 
       # Findings that the proof of concept accepts on purpose are listed in docs/security.md.
       - name: Scan the Terraform code
-        run: checkov --directory terraform --framework terraform --compact --quiet --soft-fail
+        run: checkov --directory terraform --directory no-vpn/terraform --framework terraform --compact --quiet --soft-fail
 
   python:
     name: Python tool tests

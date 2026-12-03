@@ -1,0 +1,26 @@
+# Copy this file to terraform.tfvars and fill in your values.
+# terraform.tfvars is listed in .gitignore, so it is never committed.
+
+region      = "us-east-1"
+aws_profile = "your-poc-profile"
+
+# The proof-of-concept account. Terraform refuses to change any other account,
+# so a profile that points at the organization's management account fails safely.
+aws_account_id = "111122223333"
+
+# New, globally unique bucket. It is deleted with all its files when this option is removed.
+bucket_name = "example-cur-no-vpn"
+
+# Public IP of the machine running Terraform, for the one-time activation. Find it at https://checkip.amazonaws.com.
+# Set it to [] after the first successful apply.
+activation_cidrs = ["203.0.113.10/32"]
+
+# People allowed through Verified Access.
+allowed_emails = ["first.last@example.com"]
+
+# Sign-in: start with iam-identity-center. If TCP connections refuse it, switch to oidc and fill in the Entra values.
+trust_provider = "iam-identity-center"
+# entra_tenant_id = "00000000-0000-0000-0000-000000000000"
+# entra_client_id = "00000000-0000-0000-0000-000000000000"
+# Set the secret in the shell instead of this file:
+#   export TF_VAR_entra_client_secret='...'

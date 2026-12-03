@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Drawn to the AWS Architecture Icons deck of 31 July 2026: 12 pt (16 px) Arial labels, icons at their
+     predefined size (48 px, group icons 40 px), 1.25 pt group borders without fill, 1.25 pt black connectors
+     with open arrowheads at right angles, and small black numbered callouts with bold white numbers. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1230" width="1600" height="1230" font-family="Arial, Helvetica, sans-serif">
+  <title>Option 2 architecture: Excel files in Amazon S3 opened as a network drive without a VPN</title>
+  <style>
+    .title { font-size: 26px; font-weight: 700; fill: #000000; }
+    .sub { font-size: 16px; fill: #000000; }
+    .label { font-size: 16px; fill: #000000; }
+    .legend-title { font-size: 18px; font-weight: 700; fill: #000000; }
+    .legend { font-size: 16px; fill: #000000; }
+    .foot { font-size: 14px; fill: #000000; }
+    .line { stroke: #000000; stroke-width: 1.67; fill: none; }
+    .grp { fill: none; stroke-width: 1.67; }
+    .marker circle { fill: #000000; }
+    .marker text { font-size: 14.67px; font-weight: 700; fill: #FFFFFF; }
+  </style>
+  <defs>
+    <marker id="open" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <path d="M1,1 L11,6 L1,11" fill="none" stroke="#000000" stroke-width="1.67"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1600" height="1230" fill="#FFFFFF"/>
+
+  <text class="title" x="40" y="52">Excel files in Amazon S3, opened as a network drive without a VPN</text>
+  <text class="sub" x="40" y="84">Option 2 of curs3drive. Terraform created every AWS part in the proof-of-concept account. IAM Identity Center already existed in the organization.</text>
+
+  <!-- ===== Generic group: user laptops ===== -->
+  <rect id="box-users" class="grp" x="40" y="250" width="340" height="310" stroke="#7D8998" stroke-dasharray="8 4"/>
+  <g data-in="box-users"><text class="label" x="50" y="275">User laptops</text></g>
+
+  <!-- Custom group for a service, in the Networking and Content Delivery color, to highlight the client app -->
+  <rect id="box-client" class="grp" x="60" y="300" width="300" height="240" stroke="#8C4FFF"/>
+  <image href="icons/verified-access-32.svg" x="60" y="300" width="40" height="40"/>
+  <g data-in="box-client">
+    <text class="label" x="113" y="325">AWS Connectivity Client</text>
+    <image href="icons/client.svg" x="110" y="394" width="48" height="48"/>
+    <text class="label" x="134" y="466" text-anchor="middle">Mac</text>
+    <image href="icons/client.svg" x="230" y="394" width="48" height="48"/>
+    <text class="label" x="254" y="466" text-anchor="middle">Windows 11</text>
+    <text class="label" x="254" y="486" text-anchor="middle">laptop</text>
+  </g>
+
+  <!-- ===== Generic group: Microsoft Entra ID, outside AWS ===== -->
+  <rect id="box-entra" class="grp" x="40" y="620" width="340" height="250" stroke="#7D8998" stroke-dasharray="8 4"/>
+  <g data-in="box-entra">
+    <text class="label" x="50" y="645">Microsoft Entra ID</text>
+    <image href="icons/authenticated-user.svg" x="186" y="720" width="48" height="48"/>
+    <text class="label" x="210" y="792" text-anchor="middle">Work accounts with</text>
+    <text class="label" x="210" y="812" text-anchor="middle">multi-factor sign-in</text>
+  </g>
+
+  <!-- ===== AWS Cloud ===== -->
+  <rect id="box-cloud" class="grp" x="420" y="120" width="1140" height="770" stroke="#000000"/>
+  <image href="icons/group-aws-cloud.svg" x="420" y="120" width="40" height="40"/>
+  <g data-in="box-cloud"><text class="label" x="473" y="145">AWS Cloud</text></g>
+
+  <!-- Proof-of-concept account -->
+  <rect id="box-poc" class="grp" x="440" y="176" width="1100" height="496" stroke="#E7157B"/>
+  <image href="icons/group-account.svg" x="440" y="176" width="40" height="40"/>
+  <g data-in="box-poc"><text class="label" x="493" y="201">Proof-of-concept AWS account</text></g>
+
+  <rect id="box-region" class="grp" x="460" y="232" width="1060" height="420" stroke="#00A4A6" stroke-dasharray="6 3"/>
+  <image href="icons/group-region.svg" x="460" y="232" width="40" height="40"/>
+  <g data-in="box-region"><text class="label" x="513" y="257">US East (N. Virginia) Region</text></g>
+
+  <rect id="box-vpc" class="grp" x="680" y="276" width="486" height="356" stroke="#8C4FFF"/>
+  <image href="icons/group-vpc.svg" x="680" y="276" width="40" height="40"/>
+  <g data-in="box-vpc"><text class="label" x="733" y="301">VPC 10.60.0.0/16</text></g>
+
+  <rect id="box-subnet" class="grp" x="700" y="332" width="376" height="280" stroke="#7AA116"/>
+  <image href="icons/group-public-subnet.svg" x="700" y="332" width="40" height="40"/>
+  <g data-in="box-subnet"><text class="label" x="753" y="357">Public subnet 10.60.0.0/24</text></g>
+
+  <rect id="box-sg" class="grp" x="712" y="380" width="350" height="216" stroke="#DD344C"/>
+  <g data-in="box-sg"><text class="label" x="887" y="404" text-anchor="middle">Gateway security group</text></g>
+
+  <rect id="box-ec2" class="grp" x="726" y="420" width="322" height="160" stroke="#ED7100"/>
+  <image href="icons/group-ec2-instance.svg" x="726" y="420" width="40" height="40"/>
+  <g data-in="box-ec2"><text class="label" x="779" y="445">EC2 instance, m5.xlarge</text></g>
+
+  <!-- Organization's management account -->
+  <rect id="box-mgmt" class="grp" x="440" y="696" width="1100" height="174" stroke="#E7157B"/>
+  <image href="icons/group-account.svg" x="440" y="696" width="40" height="40"/>
+  <g data-in="box-mgmt"><text class="label" x="493" y="721">The organization's management account</text></g>
+
+  <rect id="box-region2" class="grp" x="460" y="752" width="1060" height="98" stroke="#00A4A6" stroke-dasharray="6 3"/>
+  <image href="icons/group-region.svg" x="460" y="752" width="40" height="40"/>
+  <g data-in="box-region2"><text class="label" x="513" y="777">US East (N. Virginia) Region</text></g>
+
+  <!-- Connectors: straight lines at right angles, drawn before the icons. -->
+  <line class="line" x1="360" y1="490" x2="524" y2="490" marker-end="url(#open)"/>
+  <polyline class="line" points="360,520 400,520 400,804 524,804" marker-end="url(#open)"/>
+  <line class="line" x1="380" y1="828" x2="524" y2="828" marker-start="url(#open)" marker-end="url(#open)"/>
+  <line class="line" x1="576" y1="490" x2="758" y2="490" marker-start="url(#open)" marker-end="url(#open)"/>
+  <line class="line" x1="810" y1="490" x2="1092" y2="490" marker-start="url(#open)" marker-end="url(#open)"/>
+  <line class="line" x1="1148" y1="490" x2="1232" y2="490" marker-start="url(#open)" marker-end="url(#open)"/>
+
+  <g data-in="box-region">
+    <image href="icons/verified-access.svg" x="528" y="466" width="48" height="48"/>
+    <text class="label" x="552" y="538" text-anchor="middle">AWS Verified</text>
+    <text class="label" x="552" y="558" text-anchor="middle">Access</text>
+  </g>
+
+  <g data-in="box-ec2">
+    <image href="icons/s3-file-gateway.svg" x="762" y="466" width="48" height="48"/>
+    <text class="label" x="786" y="538" text-anchor="middle">Amazon S3</text>
+    <text class="label" x="786" y="558" text-anchor="middle">File Gateway</text>
+    <image href="icons/ebs-gp3.svg" x="880" y="512" width="48" height="48"/>
+    <text class="label" x="938" y="532">Cache volume</text>
+    <text class="label" x="938" y="552">gp3, 150 GiB</text>
+  </g>
+
+  <g data-in="box-vpc">
+    <image href="icons/internet-gateway.svg" x="1096" y="466" width="48" height="48"/>
+    <text class="label" x="1120" y="538" text-anchor="middle">Internet</text>
+    <text class="label" x="1120" y="558" text-anchor="middle">gateway</text>
+  </g>
+
+  <g data-in="box-region">
+    <image href="icons/s3-bucket.svg" x="1236" y="466" width="48" height="48"/>
+    <text class="label" x="1260" y="538" text-anchor="middle">Amazon S3</text>
+    <text class="label" x="1260" y="558" text-anchor="middle">bucket</text>
+    <image href="icons/iam-role.svg" x="1388" y="466" width="48" height="48"/>
+    <text class="label" x="1412" y="538" text-anchor="middle">Gateway</text>
+    <text class="label" x="1412" y="558" text-anchor="middle">IAM role</text>
+  </g>
+
+  <g data-in="box-region2">
+    <image href="icons/iam-identity-center.svg" x="528" y="792" width="48" height="48"/>
+    <text class="label" x="592" y="822">AWS IAM Identity Center</text>
+  </g>
+
+  <!-- Numbered callouts, small size -->
+  <g class="marker"><circle cx="400" cy="662" r="14.4"/><text x="400" y="667" text-anchor="middle">1</text></g>
+  <g class="marker"><circle cx="492" cy="828" r="14.4"/><text x="492" y="833" text-anchor="middle">2</text></g>
+  <g class="marker"><circle cx="400" cy="490" r="14.4"/><text x="400" y="495" text-anchor="middle">3</text></g>
+  <g class="marker"><circle cx="628" cy="490" r="14.4"/><text x="628" y="495" text-anchor="middle">4</text></g>
+  <g class="marker"><circle cx="1000" cy="490" r="14.4"/><text x="1000" y="495" text-anchor="middle">5</text></g>
+
+  <!-- ===== Steps ===== -->
+  <text class="legend-title" x="40" y="938">How a user reaches the files</text>
+
+  <g class="marker"><circle cx="54" cy="970" r="14.4"/><text x="54" y="975" text-anchor="middle">1</text></g>
+  <text class="legend" x="80" y="976">The user signs in with the AWS Connectivity Client, which opens the</text>
+  <text class="legend" x="80" y="998">sign-in page of IAM Identity Center in the browser.</text>
+
+  <g class="marker"><circle cx="54" cy="1030" r="14.4"/><text x="54" y="1035" text-anchor="middle">2</text></g>
+  <text class="legend" x="80" y="1036">IAM Identity Center sends the user to Microsoft Entra ID, which</text>
+  <text class="legend" x="80" y="1058">checks the password and the multi-factor sign-in.</text>
+
+  <g class="marker"><circle cx="54" cy="1090" r="14.4"/><text x="54" y="1095" text-anchor="middle">3</text></g>
+  <text class="legend" x="80" y="1096">The client opens an encrypted tunnel to Verified Access, which checks</text>
+  <text class="legend" x="80" y="1118">the user's email address against the allow list on every connection.</text>
+
+  <g class="marker"><circle cx="830" cy="970" r="14.4"/><text x="830" y="975" text-anchor="middle">4</text></g>
+  <text class="legend" x="856" y="976">Verified Access forwards only TCP port 445 to the gateway. The security</text>
+  <text class="legend" x="856" y="998">group accepts that port only from Verified Access.</text>
+
+  <g class="marker"><circle cx="830" cy="1030" r="14.4"/><text x="830" y="1035" text-anchor="middle">5</text></g>
+  <text class="legend" x="856" y="1036">Excel opens and saves files over encrypted SMB. The gateway keeps them</text>
+  <text class="legend" x="856" y="1058">on its cache volume and uploads each save to the bucket over HTTPS.</text>
+
+  <text class="foot" x="40" y="1164">The Mac was tested on 3 December 2026. The Windows 11 laptop has not been tested yet.</text>
+  <text class="foot" x="40" y="1186">The gateway also has an Elastic IP address, which Terraform used once for activation. Port 445 is closed on that address.</text>
+  <text class="foot" x="40" y="1208">Icons and styles follow the AWS Architecture Icons package and deck released on 31 July 2026.</text>
+</svg>

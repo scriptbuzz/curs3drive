@@ -1,6 +1,6 @@
 # Test Results
 
-_DRAFT - For internal use only. Last modified: 2026-11-23 11:42 EST by mbitar._
+_DRAFT - For internal use only. Last modified: 2026-12-03 17:19 EST by mbitar._
 
 This page records every test run against the proof of concept, with the measured results. All tests ran on 23 November 2026 against the deployment in the sandbox01 account, in us-east-1. Scenarios that still need to run are in the [test plan](test-plan.md).
 
@@ -21,7 +21,7 @@ This page records every test run against the proof of concept, with the measured
 | File share through Client VPN | Passed. SMB 3.1.1 with AES-128-GCM encryption. |
 | Copy, open and save from macOS | Passed, after the workarounds for the macOS permission and for the Mac Numbers spreadsheet app. |
 | Windows 11 with Excel and VBA | Not tested. The deployment was removed before this test ran. |
-| Removal | Passed. Terraform deleted all 40 resources, and a check found nothing left in the account. See [Removal](#removal). |
+| Removal | Passed. Terraform deleted the 40 resources that remained after closing port 80 removed one, and a check found nothing left in the account. See [Removal](#removal). |
 
 ## Large workbook test (the 114 MB file)
 
@@ -91,7 +91,7 @@ This section collects every result for the largest workbook tested, so they are 
 | Cache disk | The gateway reported the cache disk at `/dev/nvme1n1`, as the configuration expected. The gateway showed 322,122,547,200 bytes (300 GiB) of cache. |
 | Gateway state | Running, software version 2.1.16. |
 | File share | SMB share available. |
-| Closing port 80 | The second apply deleted 1 security group rule. The remaining inbound rule allows only port 445 from 31.13.189.254/32. |
+| Closing port 80 | The second apply deleted 1 security group rule. The remaining inbound rule allows only port 445, and only from the Mac's public IP address. |
 | Client VPN | 16 resources created. Attaching the endpoint to the subnet took 9 minutes 8 seconds. The endpoint showed as available on TCP port 443, and the authorization rule for 10.40.0.0/16 showed as active. |
 | VPN profile file | Written with owner-only permissions (`-rw-------`). It contains the certificate authority certificate, the client certificate and the client key. |
 
@@ -152,7 +152,7 @@ The deployment was removed on 23 November 2026, after the live demo. The scenari
 | Step | Result |
 |---|---|
 | Empty the bucket | All 80 entries were permanently deleted: 63 file versions and 17 delete markers. Nothing was kept. |
-| `terraform destroy` | 40 resources were deleted with no errors. Terraform deleted the bucket once it was empty. |
+| `terraform destroy` | The 40 remaining resources were deleted with no errors. Terraform deleted the bucket once it was empty. |
 | Check for leftovers in AWS | No gateway, EC2 instance, EBS volume, Elastic IP address, Client VPN endpoint, VPC, ACM certificate, IAM role, S3 bucket, log group or snapshot from the project remained. |
 | Clean up the Mac | The Terraform state files, the saved plans, the downloaded providers and the VPN profile file were deleted. The AWS VPN Client was uninstalled with Homebrew, and its leftover logs and settings were deleted. |
 

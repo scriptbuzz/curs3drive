@@ -15,6 +15,9 @@ terraform.tfvars
 *.auto.tfvars
 *.tfvars.json
 !terraform.tfvars.example
+# Option 2: saved plans without an extension, and the Connectivity Client configuration file.
+tfplan
+ClientConfig-*.json
 # Local overrides that are not meant to be shared.
 override.tf
 override.tf.json
