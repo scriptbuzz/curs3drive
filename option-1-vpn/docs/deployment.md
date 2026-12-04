@@ -1,6 +1,6 @@
 # Deployment Guide
 
-_DRAFT - For internal use only. Last modified: 2026-12-04 11:53 EST by mbitar._
+_DRAFT - For internal use only. Last modified: 2026-12-04 12:08 EST by mbitar._
 
 This guide deploys the proof of concept into an AWS account with Terraform. The steps are the same on macOS and Windows, because Terraform and the AWS CLI run on both. A first deployment takes about 25 minutes, most of it spent waiting for AWS.
 
@@ -30,7 +30,7 @@ The [architecture page](architecture.md) explains how these parts work together.
    aws sso login --profile sandbox01
    ```
 3. Find the public IP address of the computer that runs Terraform by opening https://checkip.amazonaws.com on it. Terraform contacts the gateway from this address once, to activate it.
-4. Decide how users will reach the share. If their network allows outbound TCP port 445, they can connect straight to the gateway's public address. If it does not, they use the Client VPN. The [troubleshooting page](troubleshooting.md#a-port-test-succeeds-but-the-share-does-not-answer) shows how to tell, because some routers fake a successful port test.
+4. Decide how users will reach the share. If their network allows outbound TCP port 445, they can connect straight to the gateway's public address. If it does not, they use the Client VPN. The [troubleshooting page](../../docs/troubleshooting.md#a-port-test-succeeds-but-the-share-does-not-answer) shows how to tell, because some routers fake a successful port test.
 
 ## Deploy
 

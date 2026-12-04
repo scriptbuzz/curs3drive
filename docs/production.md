@@ -1,6 +1,6 @@
 # Production Design
 
-_DRAFT - For internal use only. Last modified: 2026-12-04 11:53 EST by mbitar._
+_DRAFT - For internal use only. Last modified: 2026-12-04 12:08 EST by mbitar._
 
 This page describes the recommended changes for moving from either proof of concept, option 1 or option 2, to a production file share for the analysts. The design is a recommendation, and it has not been built or tested. The README has a [shorter comparison](../README.md#proof-of-concept-and-production) of the two designs.
 
@@ -29,7 +29,7 @@ This page describes the recommended changes for moving from either proof of conc
 | Terraform state | Local file | Encrypted S3 bucket with versioning and locking |
 | Monthly AWS cost | About $277 in fixed charges, with charges that depend on use extra | About $615 to $655 for 10 users, including typical use. Microsoft's charges for Entra Domain Services and the Azure VPN gateway are extra. |
 
-The [costs page](../option-1-vpn/docs/costs.md#recommended-production-design) itemizes the production cost, and the [security page](../option-1-vpn/docs/security.md) explains the weaknesses that these changes fix.
+The [monthly cost](#monthly-cost) section below itemizes the production cost. The security pages of [option 1](../option-1-vpn/docs/security.md) and [option 2](../option-2-no-vpn/docs/security.md) explain the weaknesses that these changes fix.
 
 ## Microsoft Entra ID
 
@@ -52,7 +52,31 @@ With option 2, the AWS Connectivity Client already signs users in through IAM Id
 
 ## Longer-term improvement for very large CUR files
 
-For workbooks with millions of rows, consider moving the heavy lifting out of Excel. Amazon Athena can query the CUR data in S3 directly, and Excel's Power Query can pull in only the summarized result. The file share then holds smaller summary workbooks, which removes the row limit and the cost of uploading huge files on every save. See [Pros and cons](pros-and-cons.md#recommendation).
+For workbooks with millions of rows, consider moving the heavy lifting out of Excel. Amazon Athena can query the CUR data in S3 directly, and Excel's Power Query can pull in only the summarized result. The file share then holds smaller summary workbooks, which removes the row limit and the cost of uploading huge files on every save. See [Alternatives](alternatives.md#recommendation).
+
+## Monthly cost
+
+This estimate is for 10 users, one office, and remote users on AWS Client VPN, as in option 1.
+
+| Item | Basis | Monthly cost |
+|---|---|---|
+| EC2 instance for the gateway, m5.2xlarge | $0.384 per hour | $280.32 |
+| Cache disk, 1 TiB gp3, with extra speed | Storage plus extra IOPS and throughput | $111.92 |
+| System disk, 80 GiB gp3 | | $6.40 |
+| Client VPN endpoint | One subnet | $73.00 |
+| Client VPN connections | 5 remote users, 8 hours a day, 22 days | $44.00 |
+| Site-to-Site VPN to the office | $0.05 per hour | $36.50 |
+| Site-to-Site VPN to Azure | $0.05 per hour | $36.50 |
+| Interface VPC endpoint for Storage Gateway | $0.01 per hour in one Availability Zone, plus $0.01 per GB | about $8 |
+| Gateway VPC endpoint for S3 | Free | $0 |
+| Customer managed KMS key | $1 per key per month, plus requests | about $2 |
+| CloudWatch logs and alarms | A few GB of logs and five alarms | about $5 |
+| Storage Gateway writes, S3 storage and requests | Depends on use | about $10 to $50 |
+| **Approximate AWS total** | | **$615 to $655** |
+
+Microsoft charges separately for Microsoft Entra Domain Services and for the Azure VPN gateway on the Azure side of the site-to-site VPN. AWS Direct Connect replaces the office Site-to-Site VPN when the office needs more bandwidth, and it has its own port and data charges.
+
+With AWS Verified Access for remote users, as in option 2, the two Client VPN rows ($117 in total) are replaced by one Verified Access endpoint at about $146 a month, plus a charge for each GB that it processes. The AWS total then becomes about $644 to $684, before that data charge.
 
 ---
 

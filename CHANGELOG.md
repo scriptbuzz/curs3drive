@@ -1,6 +1,6 @@
 # Changelog
 
-_DRAFT - For internal use only. Last modified: 2026-12-04 11:53 EST by mbitar._
+_DRAFT - For internal use only. Last modified: 2026-12-04 12:08 EST by mbitar._
 
 This file lists the notable changes to the repository, newest first.
 
@@ -14,6 +14,14 @@ This file lists the notable changes to the repository, newest first.
 - Option 2's pages no longer give timings, because its performance has not been measured.
 - The Windows 11 production PC page calls its test script's menu items choices, so they cannot be confused with the two options.
 - One diagram builder now builds the diagrams of both options and the production design.
+- Problems that can happen with either option moved to one shared troubleshooting page. Each option's page keeps only the problems with its own connection.
+- How the gateway opens and saves files, and the limits both options share, moved to a new shared page, `docs/gateway.md`.
+- The production cost estimate moved to the production design page, with the cost for either option. The cost comparison with other products moved to the alternatives page, which is renamed from `pros-and-cons.md` to `alternatives.md`.
+- The three copies of the AWS icons are merged into one folder, `docs/diagrams/icons/`.
+
+### Removed
+
+- The PNG copies of the diagrams, which no page used. The diagram builder writes them on request with `--png FOLDER`.
 
 ## 2026-12-03
 

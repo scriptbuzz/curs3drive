@@ -3,16 +3,18 @@
 
 For every <folder>/docs/diagrams/src/<name>.svg, in the shared docs folder and in
 each option folder, the script:
-1. Embeds each icon referenced as href="icons/<file>.svg" as a data URI, so the
-   finished diagram is a single file that renders on GitHub and in any browser.
+1. Embeds each icon referenced as href="icons/<file>.svg", taken from the one
+   shared folder docs/diagrams/icons, as a data URI, so the finished diagram is a single file that renders on GitHub and in any browser.
 2. Writes the result to <folder>/docs/diagrams/<name>.svg.
-3. Renders <folder>/docs/diagrams/<name>.png at twice the size with headless Google Chrome.
+3. With --png FOLDER, renders <name>.png into that folder at twice the size, for
+   slides or a visual check. The PNG files are not kept in the repository.
 4. Measures every text element in Chrome and fails if any text runs off the
    canvas, leaves the box named in its data-in attribute, or overlaps other text,
    an icon or a numbered step marker.
 
 Usage (macOS, Windows or Linux, with Google Chrome installed):
     python tools/build_diagrams.py
+    python tools/build_diagrams.py --png ~/Desktop
     python tools/build_diagrams.py --chrome "C:/Program Files/Google/Chrome/Application/chrome.exe"
 """
 
@@ -35,6 +37,8 @@ ROOT = Path(__file__).resolve().parents[1]
 DIAGRAM_FOLDERS = [ROOT / "docs" / "diagrams",
                    ROOT / "option-1-vpn" / "docs" / "diagrams",
                    ROOT / "option-2-no-vpn" / "docs" / "diagrams"]
+# The AWS icons, shared by every diagram.
+ICONS = ROOT / "docs" / "diagrams" / "icons"
 ICON_HREF = re.compile(r'href="icons/([A-Za-z0-9._-]+\.svg)"')
 VIEWBOX = re.compile(r'viewBox="0 0 (\d+) (\d+)"')
 PADDING = 4  # minimum distance in pixels between text and the edge of its box
@@ -110,16 +114,17 @@ def chrome(binary: str, *args: str) -> str:
     return result.stdout
 
 
-def build(name: Path, binary: str) -> list[str]:
+def build(name: Path, binary: str, png_folder: Path | None) -> list[str]:
     source = name.read_text(encoding="utf-8")
     width, height = map(int, VIEWBOX.search(source).groups())
-    finished = embed_icons(source, name.parent / "icons")
+    finished = embed_icons(source, ICONS)
     svg_path = name.parent.parent / name.name
     svg_path.write_text(finished, encoding="utf-8")
 
-    png_path = svg_path.with_suffix(".png")
-    chrome(binary, "--force-device-scale-factor=2", f"--window-size={width},{height}",
-           f"--screenshot={png_path}", svg_path.as_uri())
+    if png_folder:
+        png_path = png_folder / svg_path.with_suffix(".png").name
+        chrome(binary, "--force-device-scale-factor=2", f"--window-size={width},{height}",
+               f"--screenshot={png_path}", svg_path.as_uri())
 
     with tempfile.TemporaryDirectory() as folder:
         page = Path(folder) / "measure.html"
@@ -138,20 +143,21 @@ def build(name: Path, binary: str) -> list[str]:
         return [f"{name.name}: Chrome returned no measurements."]
     report = json.loads(html.unescape(found.group(1)))
     print(f"{svg_path.relative_to(ROOT)}: {report['texts']} text elements, {report['icons']} icons and markers checked, "
-          f"{len(report['problems'])} problems. PNG written to {png_path.relative_to(ROOT)}.")
+          f"{len(report['problems'])} problems.")
     return [f"{name.name}: {p}" for p in report["problems"]]
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Build the diagrams and check their layout.")
     parser.add_argument("--chrome", help="path to the Google Chrome program")
+    parser.add_argument("--png", type=Path, help="folder to write PNG copies of the diagrams into")
     args = parser.parse_args()
     binary = find_chrome(args.chrome or os.environ.get("CHROME"))
 
     problems: list[str] = []
     for folder in DIAGRAM_FOLDERS:
         for source in sorted((folder / "src").glob("*.svg")):
-            problems += build(source, binary)
+            problems += build(source, binary, args.png.expanduser().resolve() if args.png else None)
 
     for problem in problems:
         print("  " + problem)

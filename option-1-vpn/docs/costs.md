@@ -1,8 +1,8 @@
 # Costs
 
-_DRAFT - For internal use only. Last modified: 2026-12-04 11:53 EST by mbitar._
+_DRAFT - For internal use only. Last modified: 2026-12-04 12:08 EST by mbitar._
 
-This page estimates what the proof of concept and the recommended production design cost per month. The prices are AWS on-demand list prices for the us-east-1 Region, and a month is 730 hours. Check them in the [AWS Pricing Calculator](https://calculator.aws/) before you rely on them, because prices change and differ by Region.
+This page estimates what option 1 costs per month. The prices are AWS on-demand list prices for the us-east-1 Region, and a month is 730 hours. Check them in the [AWS Pricing Calculator](https://calculator.aws/) before you rely on them, because prices change and differ by Region.
 
 [Back to the option 1 README](../README.md)
 
@@ -30,39 +30,6 @@ These items depend on use:
 | AWS Certificate Manager | Imported certificates are free. | $0 |
 
 **Stopping the costs.** Stopping the EC2 instance saves the instance cost, but the disks, the Elastic IP address and the VPN endpoint keep charging. To stop every charge, remove the deployment with `terraform destroy`, as described in the [deployment guide](deployment.md#remove-the-deployment).
-
-## Recommended production design
-
-This estimate is for 10 users, one office, and the design in [Production design](../../docs/production.md).
-
-| Item | Basis | Monthly cost |
-|---|---|---|
-| EC2 instance for the gateway, m5.2xlarge | $0.384 per hour | $280.32 |
-| Cache disk, 1 TiB gp3, with extra speed | Storage plus extra IOPS and throughput | $111.92 |
-| System disk, 80 GiB gp3 | | $6.40 |
-| Client VPN endpoint | One subnet | $73.00 |
-| Client VPN connections | 5 remote users, 8 hours a day, 22 days | $44.00 |
-| Site-to-Site VPN to the office | $0.05 per hour | $36.50 |
-| Site-to-Site VPN to Azure | $0.05 per hour | $36.50 |
-| Interface VPC endpoint for Storage Gateway | $0.01 per hour in one Availability Zone, plus $0.01 per GB | about $8 |
-| Gateway VPC endpoint for S3 | Free | $0 |
-| Customer managed KMS key | $1 per key per month, plus requests | about $2 |
-| CloudWatch logs and alarms | A few GB of logs and five alarms | about $5 |
-| Storage Gateway writes, S3 storage and requests | Depends on use | about $10 to $50 |
-| **Approximate AWS total** | | **$615 to $655** |
-
-Microsoft charges separately for Microsoft Entra Domain Services and for the Azure VPN gateway on the Azure side of the site-to-site VPN. AWS Direct Connect replaces the office Site-to-Site VPN when the office needs more bandwidth, and it has its own port and data charges.
-
-## How this compares with the alternatives
-
-| Option | Typical monthly cost for 10 users | Main cost driver |
-|---|---|---|
-| S3 File Gateway on EC2, this project | $615 to $655 | The gateway instance and the VPN connections |
-| Amazon FSx for Windows File Server, Multi-AZ, 1 TiB SSD, 256 MB/s | about $1,400 | Throughput capacity at about $4.50 per MB/s, and SSD storage at about $0.23 per GB, both for two Availability Zones |
-| Amazon WorkSpaces, 10 Power bundles with 4 vCPUs and 16 GB of memory, billed monthly | about $800, plus Microsoft Office licences | One charge per user |
-| rclone or Mountain Duck on each laptop, straight to S3 | S3 storage and downloads only, plus Mountain Duck licences | Data downloaded by users |
-
-These figures are rough planning numbers, not quotes. The [pros and cons page](../../docs/pros-and-cons.md) compares the options on more than cost.
 
 ---
 

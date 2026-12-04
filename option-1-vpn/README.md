@@ -1,6 +1,6 @@
 # Option 1: CUR Excel Files on an S3 Network Drive through AWS Client VPN
 
-_DRAFT - For internal use only. Last modified: 2026-12-04 11:53 EST by mbitar._
+_DRAFT - For internal use only. Last modified: 2026-12-04 12:08 EST by mbitar._
 
 **This option gives Excel users an S3 network drive through AWS Client VPN. Each laptop runs the AWS VPN Client, which carries the file-sharing traffic over TCP port 443, so the drive works even on networks that block the file-sharing port 445.**
 
@@ -53,11 +53,11 @@ The [deployment guide](docs/deployment.md) has every step, including how to clos
 | [Connect from macOS](docs/connect-macos.md) | Opening the share in Finder, and saving from Excel and the Mac Numbers spreadsheet app. Tested. |
 | [Windows 11 production PC](docs/windows11-prod-pc.md) | Whether option 1 can run on a production Windows 11 PC, what needs a Windows administrator, and checks to paste into the PC. |
 | [Security](docs/security.md) | The protections in place, the weaknesses accepted for the proof of concept, and where each secret lives. |
-| [Costs](docs/costs.md) | Monthly costs for option 1 and for the production design. |
+| [Costs](docs/costs.md) | Monthly costs for option 1, and what each charge depends on. |
 | [Live demo](docs/demo.md) | A recorded end-to-end run, with the full transcript and how to run it again. |
 | [Test results](docs/test-results.md) | Every test run so far, with measured results. |
 | [Test plan](docs/test-plan.md) | The scenarios that have not run yet. They need a new deployment. |
-| [Troubleshooting](docs/troubleshooting.md) | Symptoms, causes and fixes for the problems found during testing. |
+| [Troubleshooting](docs/troubleshooting.md) | Problems with the VPN connection. Problems shared by both options are on the [shared troubleshooting page](../docs/troubleshooting.md). |
 
 ## Test results so far
 
@@ -80,8 +80,8 @@ option-1-vpn/
 ├── README.md                  This page
 ├── docs/                      Guides, results and diagrams for option 1
 │   ├── demo/                  Animated demo and the recording it is built from
-│   └── diagrams/              Finished diagrams in SVG and PNG
-│       └── src/               Diagram sources and the AWS icons they use
+│   └── diagrams/              Finished diagrams, with their icons built in
+│       └── src/               Diagram sources, which use the shared icons in docs/diagrams/icons
 ├── terraform/                 Everything Terraform creates for option 1
 │   ├── main.tf                Network, bucket, IAM role, gateway and file share
 │   ├── vpn.tf                 Certificates, Client VPN endpoint and VPN profile file

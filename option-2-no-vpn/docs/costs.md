@@ -1,6 +1,6 @@
 # Costs of Option 2
 
-_DRAFT - For internal use only. Last modified: 2026-12-04 11:53 EST by mbitar._
+_DRAFT - For internal use only. Last modified: 2026-12-04 12:08 EST by mbitar._
 
 This page estimates what option 2 costs per month and compares it with option 1. The prices are AWS on-demand list prices for the us-east-1 Region, and a month is 730 hours. Check them in the [AWS Pricing Calculator](https://calculator.aws/) before you rely on them, because prices change and differ by Region.
 
@@ -41,7 +41,7 @@ Option 2 has no charge for each connected user, unlike AWS Client VPN in option 
 
 The gateway parts differ only because option 2 uses the smallest cache disk to keep the test cheap. With the same 300 GiB faster cache disk as option 1, option 2 would cost about $350 a month. With five users connected for a full working month, option 1's user charge adds about $44, which brings option 1 to about $321 and makes it the more expensive option.
 
-The [option 1 costs page](../../option-1-vpn/docs/costs.md) covers the production design, which applies to both options.
+The [production design page](../../docs/production.md#monthly-cost) estimates the production cost with either option.
 
 ---
 

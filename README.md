@@ -2,7 +2,7 @@
 
 # CUR Excel Files on an S3 Network Drive with Amazon S3 File Gateway
 
-_DRAFT - For internal use only. Last modified: 2026-12-04 11:53 EST by mbitar._
+_DRAFT - For internal use only. Last modified: 2026-12-04 12:08 EST by mbitar._
 
 **Excel users on Windows 11 and macOS open, edit and save Cost and Usage Report workbooks that are stored in Amazon S3, through an ordinary network drive. The AWS service that turns the S3 bucket into that network drive is Amazon S3 File Gateway, one type of AWS Storage Gateway.**
 
@@ -108,15 +108,17 @@ The [production design page](docs/production.md) has the full comparison and the
 | Security | [Security](option-1-vpn/docs/security.md) | [Security](option-2-no-vpn/docs/security.md) |
 | Costs | [Costs](option-1-vpn/docs/costs.md) | [Costs](option-2-no-vpn/docs/costs.md) |
 | Test results | [Test results](option-1-vpn/docs/test-results.md) | [Test results](option-2-no-vpn/docs/test-results.md) |
-| Troubleshooting | [Troubleshooting](option-1-vpn/docs/troubleshooting.md) | [Troubleshooting](option-2-no-vpn/docs/troubleshooting.md) |
+| Troubleshooting of the connection | [Troubleshooting](option-1-vpn/docs/troubleshooting.md) | [Troubleshooting](option-2-no-vpn/docs/troubleshooting.md) |
 | Extra pages | [Live demo](option-1-vpn/docs/demo.md), [test plan](option-1-vpn/docs/test-plan.md), [Windows 11 production PC](option-1-vpn/docs/windows11-prod-pc.md) | None yet |
 
 These pages cover both options:
 
 | Guide | What it covers |
 |---|---|
-| [Production design](docs/production.md) | A private, per-user design tied to Microsoft Entra ID, which works with either option. |
-| [Pros and cons of the approach](docs/pros-and-cons.md) | The S3 File Gateway approach compared with FSx for Windows, WorkSpaces, desktop mount tools and Athena. |
+| [How the file gateway works](docs/gateway.md) | How files are opened and saved, the design decisions both options share, and the limits that neither removes. |
+| [Troubleshooting](docs/troubleshooting.md) | Problems that can happen with either option, from sign-in to Excel, macOS and S3. |
+| [Production design](docs/production.md) | A private, per-user design tied to Microsoft Entra ID, which works with either option, with its monthly cost. |
+| [Alternatives](docs/alternatives.md) | The S3 File Gateway approach compared with FSx for Windows, WorkSpaces, desktop mount tools and Athena, including their costs. |
 
 ## Repository layout
 
@@ -133,7 +135,7 @@ These pages cover both options:
 │   ├── docs/                  Guides, results and diagrams
 │   ├── terraform/             Everything Terraform creates for option 2
 │   └── scripts/               Endpoint and removal-check scripts
-├── docs/                      Pages and diagrams that cover both options
+├── docs/                      Pages, diagrams and AWS icons that cover both options
 ├── tools/                     SMB probe, sample workbook, diagram and demo builders, date stamper
 ├── tests/                     Tests for the Python tools
 ├── LICENSE                    Proprietary license from FPT, the solution owner
@@ -160,7 +162,7 @@ Run the Python tool tests:
 python3 -m unittest discover -s tests
 ```
 
-Rebuild the diagrams after editing a file in any `docs/diagrams/src/` folder. The builder needs Google Chrome, and it fails if any text is clipped or overlaps:
+Rebuild the diagrams after editing a file in any `docs/diagrams/src/` folder. The builder needs Google Chrome, and it fails if any text is clipped or overlaps. Add `--png FOLDER` to also save PNG copies, for slides or a visual check:
 
 ```bash
 python3 tools/build_diagrams.py

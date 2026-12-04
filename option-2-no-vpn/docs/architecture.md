@@ -1,6 +1,6 @@
 # Architecture of Option 2
 
-_DRAFT - For internal use only. Last modified: 2026-12-04 11:53 EST by mbitar._
+_DRAFT - For internal use only. Last modified: 2026-12-04 12:08 EST by mbitar._
 
 This page explains how option 2 lets a laptop open the S3 file share without a VPN, and why each part was chosen.
 
@@ -8,7 +8,7 @@ This page explains how option 2 lets a laptop open the S3 file share without a V
 
 ## The idea in one paragraph
 
-Amazon S3 File Gateway shares the S3 bucket over SMB, the Windows file-sharing protocol, on TCP port 445, exactly as in option 1. That port must never be open to the internet. Option 1 reaches it through AWS Client VPN, which puts the laptop on the VPC network. Option 2 reaches it through AWS Verified Access. The user signs in with their own account, Verified Access checks an allow list on every connection, and it forwards only port 445 to the gateway's private address. The laptop never joins the VPC network.
+Amazon S3 File Gateway shares the S3 bucket over SMB, the Windows file-sharing protocol, on TCP port 445. That port must never be open to the internet. Option 2 reaches it through AWS Verified Access. The user signs in with their own account, Verified Access checks an allow list on every connection, and it forwards only port 445 to the gateway's private address. The laptop never joins the VPC network.
 
 ![Option 2 architecture. A Mac with the AWS Connectivity Client signs in through IAM Identity Center and Microsoft Entra ID. AWS Verified Access checks the allow list and forwards only TCP port 445 to an S3 File Gateway, which stores files in an S3 bucket.](diagrams/architecture-no-vpn.svg)
 
@@ -21,7 +21,7 @@ Amazon S3 File Gateway shares the S3 bucket over SMB, the Windows file-sharing p
 5. **Policy check.** Verified Access checks the user's email address against the allow list in the group policy. AWS says that it keeps checking for as long as the connection stays open, so removing an address should end that person's access. That has not been tested yet.
 6. **Forwarding.** Verified Access forwards the connection to port 445 on the gateway's private IPv4 address. The gateway's security group accepts port 445 only from the Verified Access endpoint.
 
-From there, opening and saving files works exactly as in option 1. The [option 1 architecture page](../../option-1-vpn/docs/architecture.md) explains the gateway's cache, uploads and refreshes.
+From there, opening and saving files works the same in both options, as described in [How the file gateway works](../../docs/gateway.md).
 
 ## Design decisions
 
@@ -33,16 +33,17 @@ From there, opening and saving files works exactly as in option 1. The [option 1
 | Direct Entra sign-in as a fallback | If IAM Identity Center cannot be used, the `oidc` setting signs users in to Entra directly. It needs an Entra app registration and has not been tested. |
 | An allow list of email addresses | It is the simplest policy to read and test. A production policy should use Entra groups instead. |
 | The endpoint is created with the AWS CLI | Terraform's AWS provider 6.73.0 sends an empty port next to the port range, and AWS rejects that for TCP endpoints. A Terraform resource runs a script that creates the endpoint at apply time and deletes it at destroy time. |
-| The same gateway design as option 1 | Only the network path changes, so the file results from option 1 still apply. The cache disk is 150 GiB, the smallest that AWS allows, to keep the cost down. It can be made larger. |
+| The same gateway design as option 1 | Only the network path differs from option 1. The cache disk is 150 GiB, the smallest that AWS allows, to keep the cost down. It can be made larger. |
 | The gateway keeps a public IP address | The gateway needs it to reach AWS and to be activated once on port 80. Port 445 is never open on it. The production design removes it with VPC endpoints. |
 
 ## What the AWS Connectivity Client is
 
 The AWS Connectivity Client is AWS's app for Verified Access connections that are not web traffic. It signs the user in, keeps the sign-in token, builds the encrypted tunnel, and sends through it only the traffic for the allowed endpoints. Its configuration file contains OpenVPN settings, so it uses the same tunnel technology as the AWS VPN Client. The difference is what the tunnel reaches: one port on one address, checked against a policy, instead of a whole network.
 
-## Limits that remain
+## Limits of option 2
 
-- **A client on every laptop.** Like option 1, option 2 needs an app on each laptop, and installing it needs an administrator.
+The limits that both options share are listed in [How the file gateway works](../../docs/gateway.md#limits-that-neither-option-removes). These limits apply to option 2:
+
 - **One shared guest password for the share.** Verified Access identifies each user, but the file share still has one guest sign-in. The [production design](../../docs/production.md) replaces it with each person's own account.
 - **No Windows on Arm.** AWS offers the AWS Connectivity Client for macOS and for Windows on x64 processors only.
 - **No other VPN at the same time.** AWS says to disconnect other VPN clients while the AWS Connectivity Client runs.

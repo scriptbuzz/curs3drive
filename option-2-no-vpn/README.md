@@ -1,6 +1,6 @@
 # Option 2: CUR Excel Files on an S3 Network Drive without a VPN
 
-_DRAFT - For internal use only. Last modified: 2026-12-04 11:53 EST by mbitar._
+_DRAFT - For internal use only. Last modified: 2026-12-04 12:08 EST by mbitar._
 
 **This option gives Excel users an S3 network drive without a VPN. Laptops connect through AWS Verified Access. Each user signs in with their own account, and Verified Access then forwards only the file-sharing port to the gateway, so users get no access to the rest of the network.**
 
@@ -42,14 +42,14 @@ The [deployment guide](docs/deployment.md) has every step, including how to remo
 
 | Guide | What it covers |
 |---|---|
-| [Architecture](docs/architecture.md) | How sign-in, the connection and the file share work, and why each part was chosen. |
+| [Architecture](docs/architecture.md) | How sign-in and the connection work, and why each part was chosen. |
 | [Deployment guide](docs/deployment.md) | Deploying, giving people access, and removing everything. |
 | [Connect from macOS](docs/connect-macos.md) | Installing the AWS Connectivity Client, signing in, opening the share and saving to it. Tested. |
 | [Connect from Windows 11](docs/connect-windows.md) | The same steps for Windows. Not tested. |
 | [Security](docs/security.md) | The protections in place, the weaknesses accepted for now, and where each secret lives. |
 | [Costs](docs/costs.md) | Monthly costs, compared with option 1. |
 | [Test results](docs/test-results.md) | What was tested on 3 December 2026, and what was not. |
-| [Troubleshooting](docs/troubleshooting.md) | Problems found during testing, with their causes and fixes. |
+| [Troubleshooting](docs/troubleshooting.md) | Problems with the Verified Access connection. Problems shared by both options are on the [shared troubleshooting page](../docs/troubleshooting.md). |
 
 ## Folder layout
 
@@ -57,8 +57,8 @@ The [deployment guide](docs/deployment.md) has every step, including how to remo
 option-2-no-vpn/
 ├── README.md                  This page
 ├── docs/                      Guides, results and diagrams for option 2
-│   └── diagrams/              Finished diagrams in SVG and PNG
-│       └── src/               Diagram sources and the AWS icons they use
+│   └── diagrams/              Finished diagrams, with their icons built in
+│       └── src/               Diagram sources, which use the shared icons in docs/diagrams/icons
 ├── terraform/                 Everything Terraform creates for option 2
 │   ├── main.tf                Network, bucket, IAM role, gateway and file share
 │   ├── verified-access.tf     Verified Access instance, sign-in, policy and endpoint

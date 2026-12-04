@@ -1,6 +1,6 @@
-# Pros and Cons
+# S3 File Gateway Compared with the Alternatives
 
-_DRAFT - For internal use only. Last modified: 2026-12-04 11:53 EST by mbitar._
+_DRAFT - For internal use only. Last modified: 2026-12-04 12:08 EST by mbitar._
 
 This page weighs the S3 File Gateway approach against the other ways to let Excel users work on CUR files stored in S3.
 
@@ -38,6 +38,17 @@ This page weighs the S3 File Gateway approach against the other ways to let Exce
 | **Amazon WorkSpaces** | Each user gets a Windows desktop in AWS, next to the data. | Remote users on slow connections, and data that must never reach laptops. | Users work in a remote desktop. The cost is per user, and Office licences are extra. |
 | **rclone or Mountain Duck on each laptop** | A desktop app mounts the bucket as a drive on each computer. | One person working alone, at the lowest cost. | No file locking between users. Every laptop needs setup. Security teams often block rclone. |
 | **Amazon Athena with Power Query** | Athena runs SQL on the CUR data in S3, and Excel pulls in only the summarized result. | Workbooks with millions of rows, where the analysis needs totals rather than every row. | The workflow changes. Macros that loop over raw rows need rewriting. |
+
+## Costs compared with the alternatives
+
+| Option | Typical monthly cost for 10 users | Main cost driver |
+|---|---|---|
+| S3 File Gateway on EC2, this project, in its production design | $615 to $655 with AWS Client VPN, or about $644 to $684 with AWS Verified Access | The gateway instance and the remote-access service |
+| Amazon FSx for Windows File Server, Multi-AZ, 1 TiB SSD, 256 MB/s | about $1,400 | Throughput capacity at about $4.50 per MB/s, and SSD storage at about $0.23 per GB, both for two Availability Zones |
+| Amazon WorkSpaces, 10 Power bundles with 4 vCPUs and 16 GB of memory, billed monthly | about $800, plus Microsoft Office licences | One charge per user |
+| rclone or Mountain Duck on each laptop, straight to S3 | S3 storage and downloads only, plus Mountain Duck licences | Data downloaded by users |
+
+These figures are rough planning numbers, not quotes.
 
 ## Recommendation
 
