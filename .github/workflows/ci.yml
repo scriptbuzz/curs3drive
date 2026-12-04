@@ -15,8 +15,8 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        # terraform is option 1, with a VPN. no-vpn/terraform is option 2, without a VPN.
-        folder: [terraform, no-vpn/terraform]
+        # option-1-vpn/terraform uses a VPN. option-2-no-vpn/terraform does not.
+        folder: [option-1-vpn/terraform, option-2-no-vpn/terraform]
     defaults:
       run:
         working-directory: ${{ matrix.folder }}
@@ -54,7 +54,7 @@ jobs:
 
       # Findings that the proof of concept accepts on purpose are listed in docs/security.md.
       - name: Scan the Terraform code
-        run: checkov --directory terraform --directory no-vpn/terraform --framework terraform --compact --quiet --soft-fail
+        run: checkov --directory option-1-vpn/terraform --directory option-2-no-vpn/terraform --framework terraform --compact --quiet --soft-fail
 
   python:
     name: Python tool tests

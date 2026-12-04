@@ -1,8 +1,19 @@
 # Changelog
 
-_DRAFT - For internal use only. Last modified: 2026-12-03 17:25 EST by mbitar._
+_DRAFT - For internal use only. Last modified: 2026-12-04 11:53 EST by mbitar._
 
 This file lists the notable changes to the repository, newest first.
+
+## 2026-12-04
+
+### Changed
+
+- The repository presents its two options as equals. Option 1 now lives in `option-1-vpn/` and option 2 in `option-2-no-vpn/`, each with its own README, guides, Terraform and scripts. Pages and diagrams that cover both options stay in `docs/`, and the shared tools stay in `tools/`.
+- The README compares both options side by side, lists the pros and cons of each in one table, and says when to choose which.
+- The production design now works with either option for remote users.
+- Option 2's pages no longer give timings, because its performance has not been measured.
+- The Windows 11 production PC page calls its test script's menu items choices, so they cannot be confused with the two options.
+- One diagram builder now builds the diagrams of both options and the production design.
 
 ## 2026-12-03
 

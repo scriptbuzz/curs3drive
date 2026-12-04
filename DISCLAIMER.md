@@ -1,6 +1,6 @@
 # Disclaimers
 
-_DRAFT - For internal use only. Last modified: 2026-11-23 11:37 EST by mbitar._
+_DRAFT - For internal use only. Last modified: 2026-12-04 11:53 EST by mbitar._
 
 These disclaimers apply to everything in this repository and form part of its [license](LICENSE). Read them before you use any part of it.
 
@@ -10,7 +10,7 @@ This repository is proprietary and confidential. FPT owns this solution. It is n
 
 ## Proof of concept only
 
-This repository describes a proof of concept. It is not a finished product and is not ready for production use. The proof of concept knowingly accepts weaknesses, including a shared password, a shared VPN certificate, a public IP address and local Terraform state that contains secrets. The [security page](docs/security.md) lists them. Do not put real or sensitive data on a deployment built from this repository without first making the production changes.
+This repository describes a proof of concept. It is not a finished product and is not ready for production use. The proof of concept knowingly accepts weaknesses, including a shared password, a shared VPN certificate, a public IP address and local Terraform state that contains secrets. The [security page](option-1-vpn/docs/security.md) lists them. Do not put real or sensitive data on a deployment built from this repository without first making the production changes.
 
 ## No warranty
 
@@ -22,11 +22,11 @@ Deploying this repository creates paid resources in Amazon Web Services. They ke
 
 ## Cost estimates are not quotes
 
-The figures on the [costs page](docs/costs.md) are rough planning estimates based on list prices that FPT believed correct when writing them. They may be wrong, out of date or incomplete. They are not quotes, offers or commitments from anyone. Check every price in the AWS Pricing Calculator and in Microsoft's pricing pages before relying on it.
+The figures on the costs pages of [option 1](option-1-vpn/docs/costs.md) and [option 2](option-2-no-vpn/docs/costs.md) are rough planning estimates based on list prices that FPT believed correct when writing them. They may be wrong, out of date or incomplete. They are not quotes, offers or commitments from anyone. Check every price in the AWS Pricing Calculator and in Microsoft's pricing pages before relying on it.
 
 ## Test results describe one environment
 
-The [test results](docs/test-results.md) and the [live demo](docs/demo.md) record what happened once, on one Mac, on one home network, on one day. Other computers, networks, Regions, file sizes and software versions will give different results. Past results do not promise future behavior.
+The test results of [option 1](option-1-vpn/docs/test-results.md) and [option 2](option-2-no-vpn/docs/test-results.md), and the [live demo](option-1-vpn/docs/demo.md) of option 1, record what happened on one Mac, on one home network, on the day each test ran. Other computers, networks, Regions, file sizes and software versions will give different results. Past results do not promise future behavior.
 
 ## Security is your responsibility
 

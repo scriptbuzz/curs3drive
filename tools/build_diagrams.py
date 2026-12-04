@@ -1,11 +1,12 @@
 # DRAFT - For internal use only. Proprietary and confidential. FPT owns this solution. See LICENSE.
 """Build the architecture diagrams from their source files and check their layout.
 
-For every docs/diagrams/src/<name>.svg the script:
+For every <folder>/docs/diagrams/src/<name>.svg, in the shared docs folder and in
+each option folder, the script:
 1. Embeds each icon referenced as href="icons/<file>.svg" as a data URI, so the
    finished diagram is a single file that renders on GitHub and in any browser.
-2. Writes the result to docs/diagrams/<name>.svg.
-3. Renders docs/diagrams/<name>.png at twice the size with headless Google Chrome.
+2. Writes the result to <folder>/docs/diagrams/<name>.svg.
+3. Renders <folder>/docs/diagrams/<name>.png at twice the size with headless Google Chrome.
 4. Measures every text element in Chrome and fails if any text runs off the
    canvas, leaves the box named in its data-in attribute, or overlaps other text,
    an icon or a numbered step marker.
@@ -30,8 +31,10 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SRC = ROOT / "docs" / "diagrams" / "src"
-OUT = ROOT / "docs" / "diagrams"
+# The diagram folders: the shared production design and one folder for each option.
+DIAGRAM_FOLDERS = [ROOT / "docs" / "diagrams",
+                   ROOT / "option-1-vpn" / "docs" / "diagrams",
+                   ROOT / "option-2-no-vpn" / "docs" / "diagrams"]
 ICON_HREF = re.compile(r'href="icons/([A-Za-z0-9._-]+\.svg)"')
 VIEWBOX = re.compile(r'viewBox="0 0 (\d+) (\d+)"')
 PADDING = 4  # minimum distance in pixels between text and the edge of its box
@@ -89,9 +92,9 @@ def find_chrome(explicit: str | None) -> str:
     sys.exit("Google Chrome was not found. Pass its path with --chrome.")
 
 
-def embed_icons(svg: str) -> str:
+def embed_icons(svg: str, icons: Path) -> str:
     def to_data_uri(match: re.Match) -> str:
-        icon = (SRC / "icons" / match.group(1)).read_bytes()
+        icon = (icons / match.group(1)).read_bytes()
         return 'href="data:image/svg+xml;base64,' + base64.b64encode(icon).decode("ascii") + '"'
 
     return ICON_HREF.sub(to_data_uri, svg)
@@ -110,8 +113,8 @@ def chrome(binary: str, *args: str) -> str:
 def build(name: Path, binary: str) -> list[str]:
     source = name.read_text(encoding="utf-8")
     width, height = map(int, VIEWBOX.search(source).groups())
-    finished = embed_icons(source)
-    svg_path = OUT / name.name
+    finished = embed_icons(source, name.parent / "icons")
+    svg_path = name.parent.parent / name.name
     svg_path.write_text(finished, encoding="utf-8")
 
     png_path = svg_path.with_suffix(".png")
@@ -146,8 +149,9 @@ def main() -> int:
     binary = find_chrome(args.chrome or os.environ.get("CHROME"))
 
     problems: list[str] = []
-    for source in sorted(SRC.glob("*.svg")):
-        problems += build(source, binary)
+    for folder in DIAGRAM_FOLDERS:
+        for source in sorted((folder / "src").glob("*.svg")):
+            problems += build(source, binary)
 
     for problem in problems:
         print("  " + problem)

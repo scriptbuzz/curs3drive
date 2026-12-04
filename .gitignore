@@ -84,7 +84,7 @@ secrets.*
 # ------------------------------------------------------------
 *.log
 # The demo recording is kept, because tools/build_demo.py rebuilds the demo pages from it.
-!docs/demo/recording.log
+!option-1-vpn/docs/demo/recording.log
 *.tmp
 *.bak
 *.swp

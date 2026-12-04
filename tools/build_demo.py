@@ -1,11 +1,11 @@
 # DRAFT - For internal use only. Proprietary and confidential. FPT owns this solution. See LICENSE.
 """Turn the demo recording into an animated terminal view and a transcript page.
 
-scripts/demo.sh writes docs/demo/recording.log while it runs. This script reads
+option-1-vpn/scripts/demo.sh writes option-1-vpn/docs/demo/recording.log while it runs. This script reads
 that recording and writes:
-- docs/demo/demo.svg: an animated terminal window that shows one step at a time
+- option-1-vpn/docs/demo/demo.svg: an animated terminal window that shows one step at a time
   and loops. GitHub plays the animation inside the README.
-- docs/demo.md: the full transcript, with the measured results of every step.
+- option-1-vpn/docs/demo.md: the full transcript, with the measured results of every step.
 
 With Google Chrome installed, it also checks that no text in any slide runs
 outside the terminal window or overlaps other text.
@@ -30,9 +30,9 @@ from build_diagrams import chrome, find_chrome  # noqa: E402
 from stamp_docs import stamp_line  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
-RECORDING = ROOT / "docs" / "demo" / "recording.log"
-SVG_OUT = ROOT / "docs" / "demo" / "demo.svg"
-PAGE_OUT = ROOT / "docs" / "demo.md"
+RECORDING = ROOT / "option-1-vpn" / "docs" / "demo" / "recording.log"
+SVG_OUT = ROOT / "option-1-vpn" / "docs" / "demo" / "demo.svg"
+PAGE_OUT = ROOT / "option-1-vpn" / "docs" / "demo.md"
 
 WIDTH, HEIGHT = 1000, 600
 LEFT, RIGHT = 32, 968
@@ -340,7 +340,7 @@ def build_page(recording: dict) -> str:
         "3. From the repository root, run the demo, then rebuild this page and the animation:",
         "",
         "```bash",
-        "scripts/demo.sh",
+        "option-1-vpn/scripts/demo.sh",
         "```",
         "",
         "```bash",
@@ -361,7 +361,7 @@ def build_page(recording: dict) -> str:
 
 def main() -> int:
     if not RECORDING.exists():
-        sys.exit(f"No recording found at {RECORDING.relative_to(ROOT)}. Run scripts/demo.sh first.")
+        sys.exit(f"No recording found at {RECORDING.relative_to(ROOT)}. Run option-1-vpn/scripts/demo.sh first.")
     recording = parse(RECORDING)
     svg = build_svg(recording)
     SVG_OUT.write_text(svg, encoding="utf-8")

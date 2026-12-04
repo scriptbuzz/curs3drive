@@ -1,10 +1,10 @@
 # Pros and Cons
 
-_DRAFT - For internal use only. Last modified: 2026-11-23 11:42 EST by mbitar._
+_DRAFT - For internal use only. Last modified: 2026-12-04 11:53 EST by mbitar._
 
 This page weighs the S3 File Gateway approach against the other ways to let Excel users work on CUR files stored in S3.
 
-[Back to the README](../README.md)
+[Back to the repository README](../README.md)
 
 ## S3 File Gateway, this project
 

@@ -2,7 +2,7 @@
 <!-- Drawn to the AWS Architecture Icons deck of 31 July 2026: 12 pt (16 px) Arial labels, icons at their
      predefined size (48 px, group icons 40 px), 1.25 pt group borders without fill, 1.25 pt black connectors
      with open arrowheads at right angles, and small black numbered callouts with bold white numbers. -->
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1390" width="1600" height="1390" font-family="Arial, Helvetica, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1412" width="1600" height="1412" font-family="Arial, Helvetica, sans-serif">
   <title>Recommended production design: a private file share tied to Microsoft Entra ID</title>
   <style>
     .title { font-size: 26px; font-weight: 700; fill: #000000; }
@@ -22,7 +22,7 @@
     </marker>
   </defs>
 
-  <rect x="0" y="0" width="1600" height="1390" fill="#FFFFFF"/>
+  <rect x="0" y="0" width="1600" height="1412" fill="#FFFFFF"/>
 
   <text class="title" x="40" y="52">Recommended production design: a private file share tied to Microsoft Entra ID</text>
   <text class="sub" x="40" y="84">This design is a recommendation and is not deployed yet. It removes the shared password and every public address from the proof of concept.</text>
@@ -179,5 +179,6 @@
 
   <text class="foot" x="40" y="1328">The gateway runs on an m5.2xlarge or larger EC2 instance. Its cache volume holds 1 TiB or more, sized to hold a month of working files.</text>
   <text class="foot" x="40" y="1350">Amazon CloudWatch collects the gateway's health logs and raises alarms. Office laptops can use AWS Direct Connect instead of Site-to-Site VPN.</text>
-  <text class="foot" x="40" y="1372">Icons and styles follow the AWS Architecture Icons package and deck released on 31 July 2026.</text>
+  <text class="foot" x="40" y="1372">Remote users can connect through AWS Verified Access instead, as in option 2. Then the Client VPN endpoint is replaced by a Verified Access endpoint.</text>
+  <text class="foot" x="40" y="1394">Icons and styles follow the AWS Architecture Icons package and deck released on 31 July 2026.</text>
 </svg>
