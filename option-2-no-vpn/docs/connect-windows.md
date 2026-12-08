@@ -1,6 +1,6 @@
 # Connecting from Windows 11 without a VPN
 
-_DRAFT - For internal use only. Last modified: 2026-12-04 11:53 EST by mbitar._
+_DRAFT - For internal use only. Last modified: 2026-12-08 12:12 EST by mbitar._
 
 This page shows how to map the S3 file share as a drive on Windows 11 through AWS Verified Access. **These steps have not been tested.** They follow AWS's documentation and the steps that worked on a Mac.
 
@@ -52,7 +52,7 @@ Then choose **Disconnect** in the AWS Connectivity Client.
 
 ## What to record when you test this
 
-Record the laptop model, the Windows version, the client version, and every error message. The tests still to run are listed in [Test results](test-results.md).
+Record the laptop model, the Windows version, the client version, and every error message. The tests still to run are listed in [Test results](test-results.md). On a company laptop, run the [Windows 11 pre-flight check](Verified-Access-Connectivity-Client-Preflight-Check.md) first.
 
 ---
 

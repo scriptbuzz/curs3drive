@@ -1,8 +1,31 @@
 # Changelog
 
-_DRAFT - For internal use only. Last modified: 2026-12-04 12:08 EST by mbitar._
+_DRAFT - For internal use only. Last modified: 2026-12-08 12:12 EST by mbitar._
 
 This file lists the notable changes to the repository, newest first.
+
+## 2026-12-08
+
+### Added
+
+- Option 2 has a production environment next to its proof of concept. Both are built from one shared Terraform module, and each has its own folder, settings, AWS account check and state: `option-2-no-vpn/terraform/poc` and `option-2-no-vpn/terraform/prod`. Production has not been deployed.
+- Production uses private subnets with no internet access, and VPC endpoints for S3 and Storage Gateway. Billers open both the connection and the drive with their Entra ID work account: Verified Access trusts Entra ID directly, and the gateway joins Microsoft Entra Domain Services over a Site-to-Site VPN to Azure. A customer managed KMS key, CloudWatch logs and email alarms are added. The Terraform state is kept in an encrypted S3 bucket with a lock file.
+- Plan-only tests for the production environment.
+
+- A page for option 2 that says whether it can run on a production Windows 11 laptop and what needs a Windows administrator. It has an interactive test script that checks the laptop, tests the drive through the AWS Connectivity Client, and cleans up. The script has not been run on Windows.
+
+### Changed
+
+- The production design now describes option 2's production environment: how Billers sign in, what changes from the proof of concept, and a new monthly cost estimate of about $766 to $806. The solution covers only Billers opening the S3 data as a shared drive, so Billers never sign in to the AWS account for it. Any other access to S3, with their usual IAM user sign-in, is separate. Option 1 has no production design for now.
+- The production diagram is redrawn for the new design.
+- The option 2 deployment guide covers both environments.
+- The option 2 laptop test script asks for the user name, so it tests the drive with a Biller's own account in production.
+- The Verified Access policy can allow an email domain instead of a list of addresses.
+- The repository's ignore rules now refuse screenshot files and the production state settings file.
+- Each option's Windows 11 laptop page is replaced by a new pre-flight check: `option-1-vpn/docs/AWS-VPN-Client-Preflight-Check.md` for the AWS VPN Client, and `option-2-no-vpn/docs/Verified-Access-Connectivity-Client-Preflight-Check.md` for the AWS Connectivity Client. Each one is a read-only script that saves a report, and has a security review for IT.
+- Both pre-flight checks also check that NTLM sign-in is not blocked, and each has a separate drive test that connects the drive, uses one test file and disconnects it. The option 1 check also looks for laptop networks that overlap the VPN's address ranges. The option 2 check also tests the Entra sign-in page, and whether the laptop can reach a domain controller of the Billers' domain. Its drive test shows whether Windows signed in with Kerberos or NTLM.
+- A new page records a search of AWS's documentation and the re:Invent 2026 announcements for a simpler design. None was found.
+- Every diagram now shows the draft marking and the date and time of its last change under its title. The stamp script updates that line in diagrams as it does in documents.
 
 ## 2026-12-04
 

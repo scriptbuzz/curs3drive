@@ -25,7 +25,8 @@
   <rect x="0" y="0" width="1600" height="1230" fill="#FFFFFF"/>
 
   <text class="title" x="40" y="52">Excel files in Amazon S3, opened as a network drive without a VPN</text>
-  <text class="sub" x="40" y="84">Option 2 of curs3drive. Terraform created every AWS part in the proof-of-concept account. IAM Identity Center already existed in the organization.</text>
+  <text class="foot" id="stamp" x="40" y="76">DRAFT - For internal use only. Last modified: 2026-12-08 10:21 EST by mbitar.</text>
+  <text class="sub" x="40" y="102">Option 2 of curs3drive. Terraform created every AWS part in the proof-of-concept account. IAM Identity Center already existed in the organization.</text>
 
   <!-- ===== Generic group: user laptops ===== -->
   <rect id="box-users" class="grp" x="40" y="250" width="340" height="310" stroke="#7D8998" stroke-dasharray="8 4"/>

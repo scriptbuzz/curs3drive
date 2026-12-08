@@ -1,6 +1,6 @@
 # Connect from Windows 11
 
-_DRAFT - For internal use only. Last modified: 2026-12-04 11:53 EST by mbitar._
+_DRAFT - For internal use only. Last modified: 2026-12-08 12:12 EST by mbitar._
 
 This guide maps the file share as drive S: on a Windows 11 laptop, so Excel can open and save the CUR workbooks.
 
@@ -11,7 +11,7 @@ This guide maps the file share as drive S: on a Windows 11 laptop, so Excel can 
 - The VPN profile file, `cur-file-gateway.ovpn`, from the person who deployed the gateway.
 - The gateway's private address, for example `10.40.0.217`, and its gateway ID, for example `sgw-C712B1AF`.
 - The share's guest password, handed over through a password manager.
-- A Windows administrator, once, to install the AWS VPN Client. [Windows 11 production PC](windows11-prod-pc.md) lists what needs one, and has checks to run on the PC.
+- A Windows administrator, once, to install the AWS VPN Client. The [Windows 11 pre-flight check](AWS-VPN-Client-Preflight-Check.md) lists the checks that need one, and has a script to run on the laptop.
 
 ## Step 1: Install the AWS VPN Client
 

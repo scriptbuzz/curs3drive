@@ -1,6 +1,6 @@
 # S3 File Gateway Compared with the Alternatives
 
-_DRAFT - For internal use only. Last modified: 2026-12-04 12:08 EST by mbitar._
+_DRAFT - For internal use only. Last modified: 2026-12-08 10:11 EST by mbitar._
 
 This page weighs the S3 File Gateway approach against the other ways to let Excel users work on CUR files stored in S3.
 
@@ -43,7 +43,7 @@ This page weighs the S3 File Gateway approach against the other ways to let Exce
 
 | Option | Typical monthly cost for 10 users | Main cost driver |
 |---|---|---|
-| S3 File Gateway on EC2, this project, in its production design | $615 to $655 with AWS Client VPN, or about $644 to $684 with AWS Verified Access | The gateway instance and the remote-access service |
+| S3 File Gateway on EC2, this project, in its production design | About $766 to $806 with AWS Verified Access, before Microsoft's charges | The gateway instance, Verified Access, and the name lookups and VPN to Azure |
 | Amazon FSx for Windows File Server, Multi-AZ, 1 TiB SSD, 256 MB/s | about $1,400 | Throughput capacity at about $4.50 per MB/s, and SSD storage at about $0.23 per GB, both for two Availability Zones |
 | Amazon WorkSpaces, 10 Power bundles with 4 vCPUs and 16 GB of memory, billed monthly | about $800, plus Microsoft Office licences | One charge per user |
 | rclone or Mountain Duck on each laptop, straight to S3 | S3 storage and downloads only, plus Mountain Duck licences | Data downloaded by users |

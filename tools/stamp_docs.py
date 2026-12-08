@@ -8,6 +8,10 @@ Usage (macOS or Windows):
 The script replaces the first stamp line in each file with:
     _DRAFT - For internal use only. Last modified: YYYY-MM-DD HH:MM TZ by NAME._
 It also recognizes the older form that starts with "_Last modified:".
+
+In an SVG diagram, the stamp is the text of the element with id="stamp",
+written without the underscores:
+    <text id="stamp" ...>DRAFT - For internal use only. Last modified: ... by NAME.</text>
 """
 
 import argparse
@@ -20,16 +24,25 @@ from pathlib import Path
 AUTHOR = "mbitar"
 MARKING = "DRAFT - For internal use only."
 STAMP = re.compile(r"^_(?:DRAFT - For internal use only\. )?Last modified: .*_$", re.MULTILINE)
+SVG_STAMP = re.compile(r'(<text\b[^>]*\bid="stamp"[^>]*>)[^<]*(</text>)')
+
+
+def stamp_text(author: str = AUTHOR) -> str:
+    now = datetime.now().strftime("%Y-%m-%d %H:%M ") + time.strftime("%Z")
+    return f"{MARKING} Last modified: {now} by {author}."
 
 
 def stamp_line(author: str = AUTHOR) -> str:
-    now = datetime.now().strftime("%Y-%m-%d %H:%M ") + time.strftime("%Z")
-    return f"_{MARKING} Last modified: {now} by {author}._"
+    return f"_{stamp_text(author)}_"
 
 
 def stamp(path: Path, author: str = AUTHOR) -> bool:
     text = path.read_text(encoding="utf-8")
-    updated, count = STAMP.subn(stamp_line(author), text, count=1)
+    if path.suffix.lower() == ".svg":
+        new = stamp_text(author)
+        updated, count = SVG_STAMP.subn(lambda m: m.group(1) + new + m.group(2), text, count=1)
+    else:
+        updated, count = STAMP.subn(stamp_line(author), text, count=1)
     if count:
         path.write_text(updated, encoding="utf-8")
     return bool(count)

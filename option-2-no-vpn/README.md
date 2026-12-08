@@ -1,6 +1,6 @@
 # Option 2: CUR Excel Files on an S3 Network Drive without a VPN
 
-_DRAFT - For internal use only. Last modified: 2026-12-04 12:08 EST by mbitar._
+_DRAFT - For internal use only. Last modified: 2026-12-08 12:12 EST by mbitar._
 
 **This option gives Excel users an S3 network drive without a VPN. Laptops connect through AWS Verified Access. Each user signs in with their own account, and Verified Access then forwards only the file-sharing port to the gateway, so users get no access to the rest of the network.**
 
@@ -14,7 +14,14 @@ Option 1 and option 2 use the same Amazon S3 File Gateway and S3 bucket design. 
 
 Option 2 still has a tunnel. The AWS Connectivity Client builds an encrypted tunnel to AWS, but the tunnel carries only the one allowed connection to the file share, not traffic to the whole network.
 
-Both options still sign in to the file share itself with one shared guest password. Each user's own sign-in to the share is part of the [production design](../docs/production.md).
+## Two environments
+
+Option 2 has a proof of concept and a production environment. Both use the same Terraform module, and each has its own folder, settings, AWS account and state.
+
+| Environment | Folder | In short |
+|---|---|---|
+| Proof of concept | `terraform/poc` | A public subnet, IAM Identity Center sign-in, and one shared guest password for the drive. Tested on a Mac, then removed. |
+| Production | `terraform/prod` | Private subnets, and each Biller's own Entra ID account for both the connection and the drive. A KMS key, logs and alarms. Not deployed or tested. See the [production design](../docs/production.md). |
 
 ## At a glance
 
@@ -29,14 +36,16 @@ Both options still sign in to the file share itself with one shared guest passwo
 
 ## Quick start
 
+These steps deploy the proof of concept. The [deployment guide](docs/deployment.md#production) covers production.
+
 1. Sign in to the proof-of-concept AWS account with `aws sso login --profile YOUR-PROFILE`. Never use the organization's management account.
-2. In `option-2-no-vpn/terraform/`, copy `terraform.tfvars.example` to `terraform.tfvars`. Fill in the profile, the account ID, the bucket name, your public IP address and the email addresses that may connect.
+2. In `option-2-no-vpn/terraform/poc/`, copy `terraform.tfvars.example` to `terraform.tfvars`. Fill in the profile, the account ID, the bucket name, your public IP address and the email addresses that may connect.
 3. Run `terraform init`, then `terraform apply`.
 4. Set `activation_cidrs = []` and run `terraform apply` again, to close the activation port.
 5. Export the client configuration file and install it on the Mac, as the [macOS guide](docs/connect-macos.md) describes.
 6. Sign in with the AWS Connectivity Client and open the share in Finder.
 
-The [deployment guide](docs/deployment.md) has every step, including how to remove everything.
+The [deployment guide](docs/deployment.md) has every step for both environments, including how to remove a deployment.
 
 ## Documentation
 
@@ -46,6 +55,7 @@ The [deployment guide](docs/deployment.md) has every step, including how to remo
 | [Deployment guide](docs/deployment.md) | Deploying, giving people access, and removing everything. |
 | [Connect from macOS](docs/connect-macos.md) | Installing the AWS Connectivity Client, signing in, opening the share and saving to it. Tested. |
 | [Connect from Windows 11](docs/connect-windows.md) | The same steps for Windows. Not tested. |
+| [Windows 11 pre-flight check](docs/Verified-Access-Connectivity-Client-Preflight-Check.md) | A read-only script that checks a Windows 11 laptop for the known reasons the AWS Connectivity Client or the drive can fail, and a separate drive test. |
 | [Security](docs/security.md) | The protections in place, the weaknesses accepted for now, and where each secret lives. |
 | [Costs](docs/costs.md) | Monthly costs, compared with option 1. |
 | [Test results](docs/test-results.md) | What was tested on 3 December 2026, and what was not. |
@@ -59,12 +69,11 @@ option-2-no-vpn/
 ├── docs/                      Guides, results and diagrams for option 2
 │   └── diagrams/              Finished diagrams, with their icons built in
 │       └── src/               Diagram sources, which use the shared icons in docs/diagrams/icons
-├── terraform/                 Everything Terraform creates for option 2
-│   ├── main.tf                Network, bucket, IAM role, gateway and file share
-│   ├── verified-access.tf     Verified Access instance, sign-in, policy and endpoint
-│   ├── variables.tf           Settings, with checks on allowed values
-│   ├── outputs.tf             Commands and the guest password
-│   └── tests/                 Plan-only tests that run without an AWS account
+├── terraform/
+│   ├── modules/file-share/    The shared module: network, bucket, gateway, Verified Access,
+│   │                          the production-only parts, and plan-only tests for both environments
+│   ├── poc/                   Proof of concept: settings, outputs and a local state file
+│   └── prod/                  Production: settings, outputs and state in an encrypted S3 bucket
 └── scripts/
     ├── endpoint.sh            Creates, deletes and shows the Verified Access endpoint
     └── check-removed.sh       Confirms that nothing is left in AWS after removal

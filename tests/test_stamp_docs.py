@@ -50,6 +50,27 @@ class StampTest(unittest.TestCase):
         self.assertTrue(text.rstrip().endswith("by jdoe._"))
         self.assertEqual(text.count("DRAFT"), 1)
 
+    def test_stamps_svg_diagram(self):
+        path = Path(self.folder.name) / "diagram.svg"
+        path.write_text(
+            '<svg><text class="title">Title</text>\n'
+            '<text class="foot" id="stamp" x="40" y="80">Last modified: 2000-01-01 00:00 UTC</text></svg>\n',
+            encoding="utf-8",
+        )
+        self.assertTrue(stamp_docs.stamp(path))
+        text = path.read_text(encoding="utf-8")
+        self.assertRegex(
+            text,
+            r'id="stamp" x="40" y="80">DRAFT - For internal use only\. Last modified: '
+            r"\d{4}-\d{2}-\d{2} \d{2}:\d{2} \S+ by mbitar\.</text>",
+        )
+        self.assertNotIn("2000-01-01", text)
+
+    def test_leaves_svg_without_stamp_unchanged(self):
+        path = Path(self.folder.name) / "diagram.svg"
+        path.write_text('<svg><text class="title">Title</text></svg>\n', encoding="utf-8")
+        self.assertFalse(stamp_docs.stamp(path))
+
 
 if __name__ == "__main__":
     unittest.main()

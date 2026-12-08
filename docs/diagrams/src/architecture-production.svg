@@ -3,7 +3,7 @@
      predefined size (48 px, group icons 40 px), 1.25 pt group borders without fill, 1.25 pt black connectors
      with open arrowheads at right angles, and small black numbered callouts with bold white numbers. -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1412" width="1600" height="1412" font-family="Arial, Helvetica, sans-serif">
-  <title>Recommended production design: a private file share tied to Microsoft Entra ID</title>
+  <title>Production design: option 2, with each Biller's own Entra ID account</title>
   <style>
     .title { font-size: 26px; font-weight: 700; fill: #000000; }
     .sub { font-size: 16px; fill: #000000; }
@@ -24,29 +24,22 @@
 
   <rect x="0" y="0" width="1600" height="1412" fill="#FFFFFF"/>
 
-  <text class="title" x="40" y="52">Recommended production design: a private file share tied to Microsoft Entra ID</text>
-  <text class="sub" x="40" y="84">This design is a recommendation and is not deployed yet. It removes the shared password and every public address from the proof of concept.</text>
+  <text class="title" x="40" y="52">Production design: option 2, with each Biller's own Entra ID account</text>
+  <text class="foot" id="stamp" x="40" y="76">DRAFT - For internal use only. Last modified: 2026-12-08 10:28 EST by mbitar.</text>
+  <text class="sub" x="40" y="102">This design is built by option 2's production Terraform and is not deployed yet. It has no shared password and no public address.</text>
 
   <!-- ===== Generic groups outside AWS ===== -->
-  <rect id="box-office" class="grp" x="40" y="300" width="340" height="150" stroke="#7D8998"/>
-  <g data-in="box-office">
-    <text class="label" x="50" y="325">Office</text>
-    <image href="icons/users.svg" x="186" y="336" width="48" height="48"/>
-    <text class="label" x="210" y="408" text-anchor="middle">Windows 11 laptops</text>
-    <text class="label" x="210" y="428" text-anchor="middle">with domain accounts</text>
-  </g>
-
-  <rect id="box-remote" class="grp" x="40" y="470" width="340" height="150" stroke="#7D8998" stroke-dasharray="8 4"/>
-  <g data-in="box-remote">
-    <text class="label" x="50" y="495">Remote users</text>
+  <rect id="box-billers" class="grp" x="40" y="470" width="340" height="150" stroke="#7D8998"/>
+  <g data-in="box-billers">
+    <text class="label" x="50" y="495">Billers</text>
     <image href="icons/client.svg" x="186" y="500" width="48" height="48"/>
-    <text class="label" x="210" y="572" text-anchor="middle">Laptops at home with</text>
-    <text class="label" x="210" y="592" text-anchor="middle">the AWS VPN Client</text>
+    <text class="label" x="210" y="572" text-anchor="middle">Windows 11 laptops with</text>
+    <text class="label" x="210" y="592" text-anchor="middle">the AWS Connectivity Client</text>
   </g>
 
   <rect id="box-azure" class="grp" x="40" y="680" width="340" height="280" stroke="#7D8998" stroke-dasharray="8 4"/>
   <g data-in="box-azure">
-    <text class="label" x="50" y="705">Microsoft Azure</text>
+    <text class="label" x="132" y="705">Microsoft Azure</text>
     <image href="icons/authenticated-user.svg" x="70" y="724" width="48" height="48"/>
     <text class="label" x="132" y="744">Microsoft Entra ID</text>
     <text class="label" x="132" y="764">Work accounts and groups</text>
@@ -78,7 +71,7 @@
 
   <rect id="box-subnet" class="grp" x="680" y="332" width="570" height="548" stroke="#00A4A6"/>
   <image href="icons/group-private-subnet.svg" x="680" y="332" width="40" height="40"/>
-  <g data-in="box-subnet"><text class="label" x="733" y="357">Private subnet</text></g>
+  <g data-in="box-subnet"><text class="label" x="733" y="357">Private subnets</text></g>
 
   <rect id="box-sg" class="grp" x="820" y="410" width="304" height="258" stroke="#DD344C"/>
   <g data-in="box-sg"><text class="label" x="972" y="434" text-anchor="middle">Gateway security group</text></g>
@@ -88,8 +81,7 @@
   <g data-in="box-ec2"><text class="label" x="887" y="475">EC2 instance, m5.2xlarge</text></g>
 
   <!-- Connectors: straight lines at right angles, drawn before the icons. -->
-  <line class="line" x1="380" y1="360" x2="512" y2="360" marker-end="url(#open)"/>
-  <line class="line" x1="564" y1="360" x2="660" y2="360" marker-end="url(#open)"/>
+  <line class="line" x1="94" y1="620" x2="94" y2="720" marker-end="url(#open)"/>
   <line class="line" x1="380" y1="524" x2="712" y2="524" marker-end="url(#open)"/>
   <line class="line" x1="764" y1="524" x2="866" y2="524" marker-start="url(#open)" marker-end="url(#open)"/>
   <line class="line" x1="918" y1="524" x2="1156" y2="524" marker-start="url(#open)" marker-end="url(#open)"/>
@@ -99,18 +91,16 @@
   <line class="line" x1="564" y1="870" x2="660" y2="870" marker-start="url(#open)" marker-end="url(#open)"/>
 
   <g data-in="box-region">
-    <image href="icons/site-to-site-vpn.svg" x="516" y="336" width="48" height="48"/>
-    <text class="label" x="540" y="408" text-anchor="middle">AWS Site-to-Site</text>
-    <text class="label" x="540" y="428" text-anchor="middle">VPN</text>
     <image href="icons/site-to-site-vpn.svg" x="516" y="846" width="48" height="48"/>
     <text class="label" x="540" y="918" text-anchor="middle">AWS Site-to-Site</text>
     <text class="label" x="540" y="938" text-anchor="middle">VPN</text>
   </g>
 
   <g data-in="box-subnet">
-    <image href="icons/client-vpn.svg" x="716" y="500" width="48" height="48"/>
-    <text class="label" x="740" y="572" text-anchor="middle">AWS Client</text>
-    <text class="label" x="740" y="592" text-anchor="middle">VPN endpoint</text>
+    <image href="icons/verified-access.svg" x="716" y="500" width="48" height="48"/>
+    <text class="label" x="740" y="572" text-anchor="middle">AWS Verified</text>
+    <text class="label" x="740" y="592" text-anchor="middle">Access</text>
+    <text class="label" x="740" y="612" text-anchor="middle">endpoint</text>
     <image href="icons/vpc-endpoint.svg" x="1160" y="500" width="48" height="48"/>
     <text class="label" x="1184" y="572" text-anchor="middle">VPC</text>
     <text class="label" x="1184" y="592" text-anchor="middle">endpoints</text>
@@ -138,7 +128,7 @@
   </g>
 
   <!-- Numbered callouts, small size -->
-  <g class="marker"><circle cx="400" cy="360" r="14.4"/><text x="400" y="365" text-anchor="middle">1</text></g>
+  <g class="marker"><circle cx="94" cy="650" r="14.4"/><text x="94" y="655" text-anchor="middle">1</text></g>
   <g class="marker"><circle cx="400" cy="524" r="14.4"/><text x="400" y="529" text-anchor="middle">2</text></g>
   <g class="marker"><circle cx="986" cy="568" r="14.4"/><text x="986" y="573" text-anchor="middle">3</text></g>
   <g class="marker"><circle cx="1080" cy="524" r="14.4"/><text x="1080" y="529" text-anchor="middle">4</text></g>
@@ -150,20 +140,20 @@
   <text class="legend-title" x="40" y="1048">How the production design works</text>
 
   <g class="marker"><circle cx="54" cy="1078" r="14.4"/><text x="54" y="1083" text-anchor="middle">1</text></g>
-  <text class="legend" x="80" y="1084">Office laptops reach the VPC over AWS Site-to-Site VPN or AWS Direct</text>
-  <text class="legend" x="80" y="1106">Connect. Users sign in to the share with their own domain accounts.</text>
+  <text class="legend" x="80" y="1084">Billers sign in to Windows with their Entra ID work account. The AWS</text>
+  <text class="legend" x="80" y="1106">Connectivity Client signs them in with the same account.</text>
 
   <g class="marker"><circle cx="54" cy="1138" r="14.4"/><text x="54" y="1143" text-anchor="middle">2</text></g>
-  <text class="legend" x="80" y="1144">Remote users connect the AWS VPN Client and sign in with Microsoft</text>
-  <text class="legend" x="80" y="1166">Entra ID. The file-sharing port is never reachable from the internet.</text>
+  <text class="legend" x="80" y="1144">AWS Verified Access lets in only members of the Billers group, and</text>
+  <text class="legend" x="80" y="1166">forwards only the file-sharing port, which is never open to the internet.</text>
 
   <g class="marker"><circle cx="54" cy="1198" r="14.4"/><text x="54" y="1203" text-anchor="middle">3</text></g>
   <text class="legend" x="80" y="1204">The gateway serves files from a cache volume sized for a month of work,</text>
   <text class="legend" x="80" y="1226">so most file opens never wait for Amazon S3.</text>
 
   <g class="marker"><circle cx="54" cy="1258" r="14.4"/><text x="54" y="1263" text-anchor="middle">4</text></g>
-  <text class="legend" x="80" y="1264">The gateway reaches AWS services through VPC endpoints, so the subnet</text>
-  <text class="legend" x="80" y="1286">needs no internet gateway and no public IP address.</text>
+  <text class="legend" x="80" y="1264">The gateway reaches S3 and Storage Gateway through VPC endpoints, so</text>
+  <text class="legend" x="80" y="1286">the subnets need no internet gateway and no public IP address.</text>
 
   <g class="marker"><circle cx="830" cy="1078" r="14.4"/><text x="830" y="1083" text-anchor="middle">5</text></g>
   <text class="legend" x="856" y="1084">Saved files are uploaded to the bucket, which is encrypted with a</text>
@@ -174,11 +164,11 @@
   <text class="legend" x="856" y="1166">every day, and they appear on the share within 5 minutes.</text>
 
   <g class="marker"><circle cx="830" cy="1198" r="14.4"/><text x="830" y="1203" text-anchor="middle">7</text></g>
-  <text class="legend" x="856" y="1204">The gateway joins the Microsoft Entra Domain Services domain over a</text>
-  <text class="legend" x="856" y="1226">Site-to-Site VPN to Azure, so folder permissions use Entra groups.</text>
+  <text class="legend" x="856" y="1204">The gateway joins Microsoft Entra Domain Services over a Site-to-Site</text>
+  <text class="legend" x="856" y="1226">VPN to Azure, so Billers open the drive with their own Entra account.</text>
 
-  <text class="foot" x="40" y="1328">The gateway runs on an m5.2xlarge or larger EC2 instance. Its cache volume holds 1 TiB or more, sized to hold a month of working files.</text>
-  <text class="foot" x="40" y="1350">Amazon CloudWatch collects the gateway's health logs and raises alarms. Office laptops can use AWS Direct Connect instead of Site-to-Site VPN.</text>
-  <text class="foot" x="40" y="1372">Remote users can connect through AWS Verified Access instead, as in option 2. Then the Client VPN endpoint is replaced by a Verified Access endpoint.</text>
+  <text class="foot" x="40" y="1328">The gateway runs on an m5.2xlarge EC2 instance with a 1 TiB cache volume. Route 53 Resolver sends the domain's name lookups to Azure.</text>
+  <text class="foot" x="40" y="1350">Amazon CloudWatch keeps the Verified Access, network and gateway logs, and sends alarms by email. Option 1 has no production design for now.</text>
+  <text class="foot" x="40" y="1372">Billers never sign in to the AWS account to use the drive. Any other access to S3, with their usual IAM user sign-in, is separate.</text>
   <text class="foot" x="40" y="1394">Icons and styles follow the AWS Architecture Icons package and deck released on 31 July 2026.</text>
 </svg>

@@ -1,4 +1,10 @@
 # ------------------------------------------------------------
+# Screenshots, which can show sign-in links or other private details
+# ------------------------------------------------------------
+Screenshot*
+Screen Shot*
+
+# ------------------------------------------------------------
 # Terraform
 # ------------------------------------------------------------
 # Downloaded providers and modules.
@@ -15,6 +21,8 @@ terraform.tfvars
 *.auto.tfvars
 *.tfvars.json
 !terraform.tfvars.example
+# Option 2 production: the settings file that names the state bucket. The .example file is kept.
+backend.hcl
 # Option 2: saved plans without an extension, and the Connectivity Client configuration file.
 tfplan
 ClientConfig-*.json

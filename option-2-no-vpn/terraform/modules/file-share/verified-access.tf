@@ -9,13 +9,17 @@
 locals {
   oidc = var.trust_provider == "oidc"
 
-  # The policy names the signed-in user's email address. The claim path differs by sign-in service.
+  # The policy checks the signed-in person's email address. The claim path differs by sign-in service.
   email_claim = local.oidc ? "context.cur.email" : "context.cur.user.email.address"
+
+  # A list of addresses suits a small test group. A domain suits production, where the Entra
+  # app registration decides who may sign in at all, through the Entra group assigned to it.
+  email_condition = length(var.allowed_emails) > 0 ? "${jsonencode(var.allowed_emails)}.contains(${local.email_claim})" : "${local.email_claim} like \"*@${var.allowed_email_domain}\""
 
   access_policy = <<-CEDAR
     permit(principal, action, resource)
     when {
-      ${jsonencode(var.allowed_emails)}.contains(${local.email_claim})
+      ${local.email_condition}
     };
   CEDAR
 
@@ -71,6 +75,29 @@ resource "aws_verifiedaccess_group" "files" {
   tags                       = { Name = var.name }
 
   depends_on = [aws_verifiedaccess_instance_trust_provider_attachment.users]
+
+  lifecycle {
+    precondition {
+      condition     = length(var.allowed_emails) > 0 || can(regex("^[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$", var.allowed_email_domain))
+      error_message = "Set allowed_emails, or set allowed_email_domain to a domain such as example.com."
+    }
+  }
+}
+
+# prod: every connection attempt is logged, with the identity details that the policy checked.
+resource "aws_verifiedaccess_instance_logging_configuration" "this" {
+  count = local.prod_count
+
+  verifiedaccess_instance_id = aws_verifiedaccess_instance.this.id
+
+  access_logs {
+    include_trust_context = true
+
+    cloudwatch_logs {
+      enabled   = true
+      log_group = aws_cloudwatch_log_group.verified_access[0].name
+    }
+  }
 }
 
 # The endpoint's own security group may send only SMB, and only to the gateway.
@@ -103,11 +130,12 @@ resource "aws_vpc_security_group_ingress_rule" "smb_from_endpoint" {
 # empty port next to the port range, which AWS rejects for TCP endpoints.
 resource "terraform_data" "smb_endpoint" {
   input = {
-    script   = abspath("${path.module}/../scripts/endpoint.sh")
+    script   = abspath("${path.module}/../../../scripts/endpoint.sh")
     group_id = aws_verifiedaccess_group.files.id
     eni_id   = aws_instance.gateway.primary_network_interface_id
     sg_id    = aws_security_group.endpoint.id
     name     = var.name
+    env      = var.environment
     port     = "445"
     region   = var.region
     profile  = var.aws_profile == null ? "" : var.aws_profile
@@ -116,13 +144,14 @@ resource "terraform_data" "smb_endpoint" {
   provisioner "local-exec" {
     command = "${self.input.script} create"
     environment = {
-      GROUP_ID = self.input.group_id
-      ENI_ID   = self.input.eni_id
-      SG_ID    = self.input.sg_id
-      NAME     = self.input.name
-      PORT     = self.input.port
-      REGION   = self.input.region
-      PROFILE  = self.input.profile
+      GROUP_ID    = self.input.group_id
+      ENI_ID      = self.input.eni_id
+      SG_ID       = self.input.sg_id
+      NAME        = self.input.name
+      ENVIRONMENT = self.input.env
+      PORT        = self.input.port
+      REGION      = self.input.region
+      PROFILE     = self.input.profile
     }
   }
 

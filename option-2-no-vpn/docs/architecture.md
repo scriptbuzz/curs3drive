@@ -1,6 +1,6 @@
 # Architecture of Option 2
 
-_DRAFT - For internal use only. Last modified: 2026-12-04 12:08 EST by mbitar._
+_DRAFT - For internal use only. Last modified: 2026-12-08 10:11 EST by mbitar._
 
 This page explains how option 2 lets a laptop open the S3 file share without a VPN, and why each part was chosen.
 
@@ -53,8 +53,10 @@ The limits that both options share are listed in [How the file gateway works](..
 
 | File | What it creates |
 |---|---|
-| [`terraform/main.tf`](../terraform/main.tf) | The VPC, the bucket, the gateway's IAM role, the gateway, its cache disk and the file share |
-| [`terraform/verified-access.tf`](../terraform/verified-access.tf) | The Verified Access instance, the sign-in service, the policy, the security groups and the endpoint |
+| [`terraform/modules/file-share/main.tf`](../terraform/modules/file-share/main.tf) | The VPC, the bucket, the gateway's IAM role, the gateway, its cache disk and the file share |
+| [`terraform/modules/file-share/verified-access.tf`](../terraform/modules/file-share/verified-access.tf) | The Verified Access instance, the sign-in service, the policy, the security groups and the endpoint |
+| [`terraform/modules/file-share/production.tf`](../terraform/modules/file-share/production.tf) | Production only: the KMS key, the VPC endpoints, the Site-to-Site VPN to Azure, the name lookups for the domain, the logs and the alarms |
+| [`terraform/poc`](../terraform/poc) and [`terraform/prod`](../terraform/prod) | The settings of each environment, which use the module above |
 | [`scripts/endpoint.sh`](../scripts/endpoint.sh) | Creates, deletes and shows the endpoint with the AWS CLI |
 
 ---

@@ -1,54 +1,59 @@
 # Production Design
 
-_DRAFT - For internal use only. Last modified: 2026-12-04 12:08 EST by mbitar._
+_DRAFT - For internal use only. Last modified: 2026-12-08 12:12 EST by mbitar._
 
-This page describes the recommended changes for moving from either proof of concept, option 1 or option 2, to a production file share for the analysts. The design is a recommendation, and it has not been built or tested. The README has a [shorter comparison](../README.md#proof-of-concept-and-production) of the two designs.
+This page describes the production environment of the file share for the Billers. Production is built from option 2, which connects through AWS Verified Access without a VPN. Its Terraform is in [`option-2-no-vpn/terraform/prod`](../option-2-no-vpn/terraform/prod), and the [option 2 deployment guide](../option-2-no-vpn/docs/deployment.md#production) shows how to deploy it. It has not been deployed or tested. Option 1, with a VPN, has no production environment for now. The README has a [shorter comparison](../README.md#proof-of-concept-and-production) of the two environments.
 
 [Back to the repository README](../README.md)
 
-![Recommended production design. Office and remote users reach an S3 File Gateway in a private subnet. The gateway joins a Microsoft Entra Domain Services domain and reaches S3 through VPC endpoints.](diagrams/architecture-production.svg)
+![Production design. Billers sign in to their laptops with Entra ID, connect through AWS Verified Access with the same account, and open an S3 File Gateway in a private subnet. The gateway joins Microsoft Entra Domain Services over a Site-to-Site VPN to Azure and reaches S3 through VPC endpoints.](diagrams/architecture-production.svg)
+
+## How a Biller signs in
+
+This solution covers one thing: Billers opening the S3 data as a shared drive. A Biller uses only their Microsoft Entra ID work account for it.
+
+| What the Biller opens | Account | How the sign-in works |
+|---|---|---|
+| The Windows laptop | Their Microsoft Entra ID work account | Windows sign-in, managed by IT. |
+| The connection to the share | The same Entra ID work account | The AWS Connectivity Client opens the browser at Entra's sign-in page. Verified Access trusts Entra ID directly through an app registration. Only members of the Entra group assigned to that app can sign in, and the Verified Access policy also checks the email domain. |
+| The drive itself | The same Entra ID work account | The gateway is a member of a Microsoft Entra Domain Services domain. The Biller types the domain name, a backslash, their user name, and their Entra password when Windows asks. |
+
+Billers never sign in to the AWS account to use the drive. The connection sign-in gives them no AWS permissions and no AWS credentials. A Biller who needs S3 in any other way, for example in the AWS console, keeps using their usual IAM user sign-in with a password and MFA. That sign-in is separate and is not part of this solution.
 
 ## What changes from the proof of concept
 
-| Area | Proofs of concept | Production |
+| Area | Proof of concept | Production |
 |---|---|---|
-| Status | Both were deployed and tested from a Mac, and removed: option 1 on 23 November 2026 and option 2 on 3 December 2026. Excel on Windows 11 was not tested. See the [option 1 test results](../option-1-vpn/docs/test-results.md) and the [option 2 test results](../option-2-no-vpn/docs/test-results.md). | Not built or tested |
-| Sign-in to the share | One shared guest password | Each user's own account, through the gateway's membership in a Microsoft Entra Domain Services domain |
-| Folder permissions | Everyone can read and change everything | Windows folder permissions granted to Entra groups |
-| Sign-in for remote users | Option 1: one shared VPN client certificate. Option 2: each user's own account, through IAM Identity Center and Entra ID. | Microsoft Entra ID for every user, so access is removed when the account is disabled |
-| Remote access | Option 1: AWS Client VPN. Option 2: AWS Verified Access. | Either AWS Client VPN or AWS Verified Access, as in the chosen option |
-| Office access | Not set up | AWS Site-to-Site VPN, or AWS Direct Connect when more bandwidth is needed |
-| Public exposure | Public subnet, Elastic IP address, port 445 open only to the listed addresses | Private subnet with no public address and no internet gateway |
-| Gateway traffic to AWS | Through the internet gateway | Through VPC endpoints for S3 and Storage Gateway |
-| Outbound traffic from the gateway | All traffic is allowed | Only HTTPS to the VPC endpoints, and the DNS, sign-in and time traffic that the gateway exchanges with its domain controllers |
-| Instance metadata service | Version 1 requests are accepted | Version 2 is required, if a test shows that the gateway still works with it |
-| Encryption keys | AWS-managed keys | A customer managed AWS KMS key for the bucket and the disks |
-| Gateway size | m5.xlarge with a 300 GiB cache | m5.2xlarge or larger with a cache of 1 TiB or more, sized to a month of working files |
-| Logging | Off | Connection logs from Client VPN or Verified Access, VPC flow logs, CloudTrail data events for the bucket, and gateway health logs in CloudWatch |
-| Alarms | None | CloudWatch alarms for gateway health, cache upload backlog and cache hit rate |
-| Terraform state | Local file | Encrypted S3 bucket with versioning and locking |
-| Monthly AWS cost | About $277 in fixed charges, with charges that depend on use extra | About $615 to $655 for 10 users, including typical use. Microsoft's charges for Entra Domain Services and the Azure VPN gateway are extra. |
+| Status | Deployed and tested from a Mac on 3 December 2026, then removed. Excel on Windows 11 was not tested. See the [test results](../option-2-no-vpn/docs/test-results.md). | Not deployed or tested |
+| Terraform folder | `option-2-no-vpn/terraform/poc` | `option-2-no-vpn/terraform/prod` |
+| AWS account | The proof-of-concept account | The production account. Terraform refuses to change any other account. |
+| Sign-in to the connection | IAM Identity Center, with a list of email addresses in Terraform | Entra ID directly. The Entra group assigned to the app registration decides who may sign in. |
+| Sign-in to the drive | One shared guest password | Each Biller's own Entra account, through Microsoft Entra Domain Services |
+| Folder permissions | Everyone can read and change everything | Windows folder permissions. Only the Billers group may use the share, and an administrators group may change permissions. |
+| Public exposure | Public subnet and an Elastic IP address. Port 445 is closed to the internet. | Private subnets, no public address and no internet gateway |
+| Gateway traffic to AWS | Through the internet | Through VPC endpoints for S3 and Storage Gateway |
+| Outbound traffic from the gateway | All traffic is allowed | Only the Storage Gateway and S3 endpoints, and the domain controllers in Azure |
+| Instance metadata service | Version 1 requests are accepted | Version 2 can be required with one setting, after a test shows that the gateway still works with it |
+| Encryption keys | AWS-managed keys | A customer managed AWS KMS key, rotated every year, for the bucket, the file share and the disks |
+| Gateway size | m5.xlarge with a 150 GiB cache | m5.2xlarge with a 1 TiB cache, sized to a month of working files |
+| Logging | Off | Verified Access connection logs, VPC flow logs and gateway health logs in CloudWatch, kept for a year |
+| Alarms | None | Email alarms for gateway health, availability, upload backlog and cache hit rate |
+| Terraform state | Local file | Encrypted S3 bucket with versioning and a lock file |
+| Removal | The bucket is deleted with its files | The bucket is kept unless someone empties it on purpose |
 
-The [monthly cost](#monthly-cost) section below itemizes the production cost. The security pages of [option 1](../option-1-vpn/docs/security.md) and [option 2](../option-2-no-vpn/docs/security.md) explain the weaknesses that these changes fix.
+## Microsoft Entra ID and Azure
 
-## Microsoft Entra ID
+S3 File Gateway can join only an Active Directory domain, so it cannot use Entra ID directly. Microsoft Entra Domain Services provides a managed Active Directory domain that stays in sync with Entra ID. It runs in an Azure network, so production connects that network to the AWS VPC with an AWS Site-to-Site VPN. Route 53 Resolver sends the gateway's name lookups for the domain to the domain controllers.
 
-S3 File Gateway can join only an Active Directory domain, so it cannot use Microsoft Entra ID directly. Microsoft Entra Domain Services provides a managed Active Directory domain that stays in sync with Entra ID. The gateway joins that domain over a site-to-site VPN between the AWS VPC and the Azure virtual network, and users sign in to the share with their usual work accounts.
-
-With option 1, the AWS VPN Client signs users in through Entra ID with SAML. An Entra administrator creates an enterprise application for AWS Client VPN, and the VPN endpoint's authorization rules then allow only members of the analysts' Entra group.
-
-With option 2, the AWS Connectivity Client already signs users in through IAM Identity Center and Entra ID. The Verified Access policy then checks membership of the analysts' Entra group instead of a list of email addresses.
+If a Biller's laptop can't reach the domain controllers, Windows sends the Biller's user name and password to the gateway, and the gateway checks them with the domain controllers over the Site-to-Site VPN. This uses NTLM, an older Windows sign-in method, so a laptop policy that blocks NTLM sign-in to other computers stops the drive. If the laptop can reach a domain controller, for example through an office network connected to Azure, Windows may use Kerberos instead. The [option 2 pre-flight check](../option-2-no-vpn/docs/Verified-Access-Connectivity-Client-Preflight-Check.md) shows both: whether NTLM is blocked, and whether the laptop can reach a domain controller.
 
 ## Steps to build it
 
-1. Enable Microsoft Entra Domain Services, and connect its Azure virtual network to a new AWS VPC with AWS Site-to-Site VPN.
-2. Create the VPC with private subnets in two Availability Zones and no internet gateway. Add a gateway VPC endpoint for S3 and an interface VPC endpoint for Storage Gateway.
-3. Create a customer managed KMS key, and use it for the bucket and the EBS disks.
-4. Deploy the gateway in a private subnet, and activate it through the Storage Gateway VPC endpoint. Limit its outbound traffic as listed in the table above, and test it with version 2 of the instance metadata service required. Then join it to the domain.
-5. Create the file share with Active Directory sign-in, and grant folder access to Entra groups.
-6. Create the remote-access path of the chosen option: a Client VPN endpoint with SAML sign-in through Entra ID, or a Verified Access endpoint whose policy checks Entra groups. Connect the office with Site-to-Site VPN or Direct Connect.
-7. Turn on logging, create the CloudWatch alarms, and move the Terraform state to an encrypted S3 bucket.
-8. Run the [option 1 test plan](../option-1-vpn/docs/test-plan.md), adjusted for the production sign-in, network and chosen option, before users move over. Its scenarios have not run yet.
+1. The Entra administrator prepares the app registration, Entra Domain Services, the Billers group and the joining account. The Azure network team names the VPN gateway and the network range.
+2. The AWS account owner creates the bucket for the Terraform state.
+3. Deploy `option-2-no-vpn/terraform/prod` as the [deployment guide](../option-2-no-vpn/docs/deployment.md#production) describes, and have the Azure network team configure their side of the Site-to-Site VPN.
+4. IT installs the AWS Connectivity Client and its configuration file on the Billers' laptops.
+5. Run the [option 2 pre-flight check and drive test](../option-2-no-vpn/docs/Verified-Access-Connectivity-Client-Preflight-Check.md) on one laptop, then a full test with Excel, before Billers move over.
 
 ## Longer-term improvement for very large CUR files
 
@@ -56,27 +61,24 @@ For workbooks with millions of rows, consider moving the heavy lifting out of Ex
 
 ## Monthly cost
 
-This estimate is for 10 users, one office, and remote users on AWS Client VPN, as in option 1.
+This estimate is for 10 Billers in us-east-1, with the production settings in the Terraform.
 
 | Item | Basis | Monthly cost |
 |---|---|---|
 | EC2 instance for the gateway, m5.2xlarge | $0.384 per hour | $280.32 |
-| Cache disk, 1 TiB gp3, with extra speed | Storage plus extra IOPS and throughput | $111.92 |
+| Cache disk, 1 TiB gp3 | $0.08 per GiB | $81.92 |
 | System disk, 80 GiB gp3 | | $6.40 |
-| Client VPN endpoint | One subnet | $73.00 |
-| Client VPN connections | 5 remote users, 8 hours a day, 22 days | $44.00 |
-| Site-to-Site VPN to the office | $0.05 per hour | $36.50 |
+| Verified Access endpoint | One endpoint | about $146 |
+| Route 53 Resolver outbound endpoint | Two network interfaces at $0.125 per hour each | $182.50 |
 | Site-to-Site VPN to Azure | $0.05 per hour | $36.50 |
-| Interface VPC endpoint for Storage Gateway | $0.01 per hour in one Availability Zone, plus $0.01 per GB | about $8 |
+| Interface VPC endpoint for Storage Gateway | Two Availability Zones at $0.01 per hour each, plus $0.01 per GB | about $15 |
 | Gateway VPC endpoint for S3 | Free | $0 |
 | Customer managed KMS key | $1 per key per month, plus requests | about $2 |
-| CloudWatch logs and alarms | A few GB of logs and five alarms | about $5 |
-| Storage Gateway writes, S3 storage and requests | Depends on use | about $10 to $50 |
-| **Approximate AWS total** | | **$615 to $655** |
+| CloudWatch logs and alarms | A few GB of logs and four alarms | about $5 |
+| Storage Gateway writes, S3 storage and requests, Verified Access data | Depends on use | about $10 to $50 |
+| **Approximate AWS total** | | **about $766 to $806** |
 
-Microsoft charges separately for Microsoft Entra Domain Services and for the Azure VPN gateway on the Azure side of the site-to-site VPN. AWS Direct Connect replaces the office Site-to-Site VPN when the office needs more bandwidth, and it has its own port and data charges.
-
-With AWS Verified Access for remote users, as in option 2, the two Client VPN rows ($117 in total) are replaced by one Verified Access endpoint at about $146 a month, plus a charge for each GB that it processes. The AWS total then becomes about $644 to $684, before that data charge.
+Microsoft charges separately for Microsoft Entra Domain Services and for the Azure VPN gateway. The Route 53 Resolver endpoint is the largest new item. It can be left out if the gateway joins the domain reliably with only the domain controller addresses, which has not been tested.
 
 ---
 

@@ -25,7 +25,8 @@
   <rect x="0" y="0" width="1600" height="970" fill="#FFFFFF"/>
 
   <text class="title" x="40" y="52">Excel files in Amazon S3, opened as a network drive through AWS Client VPN</text>
-  <text class="sub" x="40" y="84">Option 1 of curs3drive. This proof of concept ran in the sandbox01 AWS account. Terraform created every AWS part shown here.</text>
+  <text class="foot" id="stamp" x="40" y="76">DRAFT - For internal use only. Last modified: 2026-12-08 10:21 EST by mbitar.</text>
+  <text class="sub" x="40" y="102">Option 1 of curs3drive. This proof of concept ran in the sandbox01 AWS account. Terraform created every AWS part shown here.</text>
 
   <!-- ===== Generic group: the user's network ===== -->
   <rect id="box-network" class="grp" x="40" y="176" width="340" height="424" stroke="#7D8998" stroke-dasharray="8 4"/>

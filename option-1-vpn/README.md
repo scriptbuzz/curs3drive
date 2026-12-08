@@ -1,6 +1,6 @@
 # Option 1: CUR Excel Files on an S3 Network Drive through AWS Client VPN
 
-_DRAFT - For internal use only. Last modified: 2026-12-04 12:08 EST by mbitar._
+_DRAFT - For internal use only. Last modified: 2026-12-08 12:12 EST by mbitar._
 
 **This option gives Excel users an S3 network drive through AWS Client VPN. Each laptop runs the AWS VPN Client, which carries the file-sharing traffic over TCP port 443, so the drive works even on networks that block the file-sharing port 445.**
 
@@ -51,7 +51,7 @@ The [deployment guide](docs/deployment.md) has every step, including how to clos
 | [Deployment guide](docs/deployment.md) | Deploying, handing out access, and removing everything. |
 | [Connect from Windows 11](docs/connect-windows.md) | Installing the VPN app, mapping drive S:, and tips for large workbooks. |
 | [Connect from macOS](docs/connect-macos.md) | Opening the share in Finder, and saving from Excel and the Mac Numbers spreadsheet app. Tested. |
-| [Windows 11 production PC](docs/windows11-prod-pc.md) | Whether option 1 can run on a production Windows 11 PC, what needs a Windows administrator, and checks to paste into the PC. |
+| [Windows 11 pre-flight check](docs/AWS-VPN-Client-Preflight-Check.md) | A read-only script that checks a Windows 11 laptop for the known reasons the AWS VPN Client or the drive can fail, and a separate drive test. |
 | [Security](docs/security.md) | The protections in place, the weaknesses accepted for the proof of concept, and where each secret lives. |
 | [Costs](docs/costs.md) | Monthly costs for option 1, and what each charge depends on. |
 | [Live demo](docs/demo.md) | A recorded end-to-end run, with the full transcript and how to run it again. |

@@ -2,7 +2,7 @@
 
 # CUR Excel Files on an S3 Network Drive with Amazon S3 File Gateway
 
-_DRAFT - For internal use only. Last modified: 2026-12-04 12:08 EST by mbitar._
+_DRAFT - For internal use only. Last modified: 2026-12-08 12:12 EST by mbitar._
 
 **Excel users on Windows 11 and macOS open, edit and save Cost and Usage Report workbooks that are stored in Amazon S3, through an ordinary network drive. The AWS service that turns the S3 bucket into that network drive is Amazon S3 File Gateway, one type of AWS Storage Gateway.**
 
@@ -55,7 +55,7 @@ Each laptop runs the AWS Connectivity Client. The user signs in with their own w
 | What carries the traffic? | AWS Client VPN, which puts the laptop on the VPC network. | AWS Verified Access, which checks every connection against a policy. |
 | What do users install? | The free AWS VPN Client. | The free AWS Connectivity Client. |
 | Which laptops can run the client? | Windows on x64 and Arm processors, macOS, and Linux. | Windows on x64 processors and macOS. |
-| How does a user sign in to the connection? | With a VPN certificate that everyone shares in the proof of concept. The production design adds each user's own Entra sign-in. | With their own work account, through IAM Identity Center and Microsoft Entra ID. |
+| How does a user sign in to the connection? | With a VPN certificate that everyone shares. Option 1 has no production environment for now. | In the proof of concept, through IAM Identity Center. In production, with the Entra ID work account they use for the laptop. |
 | What can a connected user reach? | The VPC network, where the security group allows only port 445 on the gateway. | Only port 445 on the gateway. |
 | How is one person's access removed? | In the proof of concept, the certificate is replaced for everyone. With Entra sign-in, their account is disabled. | Their email address is removed from the allow list. |
 | How does a user sign in to the file share? | With one shared guest password. | With one shared guest password. |
@@ -77,24 +77,26 @@ Each laptop runs the AWS Connectivity Client. The user signs in with their own w
 
 ## Proof of concept and production
 
-Both options were built as proofs of concept. They show that the idea works, and they accept weaknesses that real cost data must not be exposed to. The production design fixes them, and it works with either option. It is a recommendation, and it has not been built or tested.
+Option 2 now has two environments, built from the same Terraform module. The proof of concept shows that the idea works, and it accepts weaknesses that real cost data must not be exposed to. The production environment fixes them. Option 1 has a proof of concept only.
 
-| Area | Proofs of concept | Production design |
+| Area | Proof of concept | Production |
 |---|---|---|
-| Status | Both were deployed and tested from a Mac, and since removed. Excel on Windows 11 was not tested. | Not built or tested. |
-| Sign-in to the share | Everyone uses one shared guest password. | Each user signs in with their own account, through Microsoft Entra Domain Services. |
-| Folder permissions | Everyone can read and change every file. | Windows folder permissions are granted to Microsoft Entra ID groups. |
-| How remote users connect | Option 1 uses AWS Client VPN with one shared certificate. Option 2 uses AWS Verified Access with each user's own account. | AWS Client VPN with Entra sign-in, or AWS Verified Access as in option 2. The office connects through AWS Site-to-Site VPN or AWS Direct Connect. |
-| Exposure to the internet | The gateway has a public IP address. Option 1 opens port 445 on it only to addresses listed for a test, and option 2 keeps port 445 closed on it. | The gateway has no public IP address, and its network has no internet gateway. |
+| Terraform folder | `option-1-vpn/terraform` and `option-2-no-vpn/terraform/poc` | `option-2-no-vpn/terraform/prod` |
+| Status | Both options were deployed and tested from a Mac, and since removed. Excel on Windows 11 was not tested. | Not deployed or tested. |
+| Sign-in to the connection | Option 1 uses one shared VPN certificate. Option 2 uses IAM Identity Center and a list of email addresses. | Each Biller's Entra ID work account, the same one they use for the laptop. An Entra group decides who may sign in. |
+| Sign-in to the drive | Everyone uses one shared guest password. | Each Biller's Entra account, through Microsoft Entra Domain Services. |
+| Sign-in to the AWS account | Billers never sign in to AWS to use the drive. | Billers never sign in to AWS to use the drive. Any other access to S3 is separate from this solution. |
+| Folder permissions | Everyone can read and change every file. | Only the Billers group may use the share, with Windows folder permissions. |
+| Exposure to the internet | The gateway has a public IP address. Port 445 is never open to the internet in option 2. | No public IP address and no internet gateway. |
 | Path from the gateway to S3 | Encrypted traffic crosses the internet. | Traffic stays inside AWS, through VPC endpoints. |
-| Encryption keys | AWS manages the keys. | A customer managed AWS KMS key encrypts the bucket and the disks. |
-| Gateway size | An m5.xlarge instance. Option 1 has a 300 GiB cache, and option 2 has a 150 GiB cache. | An m5.2xlarge or larger instance with a cache of 1 TiB or more. |
-| Logging and alarms | Both are off. | Connections, network traffic, file access and gateway health are logged, and CloudWatch alarms are set. |
-| Monthly AWS cost | About $277 for option 1 and about $308 for option 2, in fixed charges. | About $615 to $655 for 10 users with AWS Client VPN, including typical use. Microsoft's charges are extra. |
+| Encryption keys | AWS manages the keys. | A customer managed AWS KMS key encrypts the bucket, the share and the disks. |
+| Gateway size | An m5.xlarge instance with a 150 GiB cache in option 2. | An m5.2xlarge instance with a 1 TiB cache. |
+| Logging and alarms | Both are off. | Connections, network traffic and gateway health are logged, and alarms send email. |
+| Monthly AWS cost | About $277 for option 1 and about $308 for option 2, in fixed charges. | About $766 to $806 for 10 Billers, including typical use. Microsoft's charges are extra. |
 
-[![Recommended production design. Office and remote users reach an S3 File Gateway in a private subnet. The gateway joins a Microsoft Entra Domain Services domain and reaches S3 through VPC endpoints.](docs/diagrams/architecture-production.svg)](docs/production.md)
+[![Production design. Billers sign in to their laptops with Entra ID, connect through AWS Verified Access with the same account, and open an S3 File Gateway in a private subnet. The gateway joins Microsoft Entra Domain Services over a Site-to-Site VPN to Azure and reaches S3 through VPC endpoints.](docs/diagrams/architecture-production.svg)](docs/production.md)
 
-The [production design page](docs/production.md) has the full comparison and the steps to build it.
+The [production design page](docs/production.md) explains how Billers sign in, every change from the proof of concept, and the cost. The [option 2 deployment guide](option-2-no-vpn/docs/deployment.md) deploys either environment.
 
 ## Documentation
 
@@ -109,7 +111,7 @@ The [production design page](docs/production.md) has the full comparison and the
 | Costs | [Costs](option-1-vpn/docs/costs.md) | [Costs](option-2-no-vpn/docs/costs.md) |
 | Test results | [Test results](option-1-vpn/docs/test-results.md) | [Test results](option-2-no-vpn/docs/test-results.md) |
 | Troubleshooting of the connection | [Troubleshooting](option-1-vpn/docs/troubleshooting.md) | [Troubleshooting](option-2-no-vpn/docs/troubleshooting.md) |
-| Extra pages | [Live demo](option-1-vpn/docs/demo.md), [test plan](option-1-vpn/docs/test-plan.md), [Windows 11 production PC](option-1-vpn/docs/windows11-prod-pc.md) | None yet |
+| Extra pages | [Live demo](option-1-vpn/docs/demo.md), [test plan](option-1-vpn/docs/test-plan.md), [Windows 11 pre-flight check](option-1-vpn/docs/AWS-VPN-Client-Preflight-Check.md) | [Windows 11 pre-flight check](option-2-no-vpn/docs/Verified-Access-Connectivity-Client-Preflight-Check.md) |
 
 These pages cover both options:
 
@@ -117,7 +119,7 @@ These pages cover both options:
 |---|---|
 | [How the file gateway works](docs/gateway.md) | How files are opened and saved, the design decisions both options share, and the limits that neither removes. |
 | [Troubleshooting](docs/troubleshooting.md) | Problems that can happen with either option, from sign-in to Excel, macOS and S3. |
-| [Production design](docs/production.md) | A private, per-user design tied to Microsoft Entra ID, which works with either option, with its monthly cost. |
+| [Production design](docs/production.md) | The production environment of option 2: how Billers sign in, what changes from the proof of concept, and the monthly cost. |
 | [Alternatives](docs/alternatives.md) | The S3 File Gateway approach compared with FSx for Windows, WorkSpaces, desktop mount tools and Athena, including their costs. |
 
 ## Repository layout
@@ -133,7 +135,7 @@ These pages cover both options:
 ├── option-2-no-vpn/           Option 2: the file share through AWS Verified Access
 │   ├── README.md              Overview, quick start and test results
 │   ├── docs/                  Guides, results and diagrams
-│   ├── terraform/             Everything Terraform creates for option 2
+│   ├── terraform/             Option 2's Terraform: one shared module, and a poc and a prod folder
 │   └── scripts/               Endpoint and removal-check scripts
 ├── docs/                      Pages, diagrams and AWS icons that cover both options
 ├── tools/                     SMB probe, sample workbook, diagram and demo builders, date stamper
@@ -146,14 +148,14 @@ These pages cover both options:
 
 ## Working on this repository
 
-Run the Terraform tests of each option. They need no AWS account:
+Run the Terraform tests of each option. They need no AWS account. Option 2's tests cover both its proof of concept and its production environment:
 
 ```bash
 cd option-1-vpn/terraform && terraform init -backend=false && terraform test
 ```
 
 ```bash
-cd option-2-no-vpn/terraform && terraform init -backend=false && terraform test
+cd option-2-no-vpn/terraform/modules/file-share && terraform init -backend=false && terraform test
 ```
 
 Run the Python tool tests:

@@ -15,8 +15,13 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        # option-1-vpn/terraform uses a VPN. option-2-no-vpn/terraform does not.
-        folder: [option-1-vpn/terraform, option-2-no-vpn/terraform]
+        # option-1-vpn/terraform uses a VPN. Option 2 has no VPN: one shared module, with its tests,
+        # and one folder for each environment, poc and prod.
+        folder:
+          - option-1-vpn/terraform
+          - option-2-no-vpn/terraform/modules/file-share
+          - option-2-no-vpn/terraform/poc
+          - option-2-no-vpn/terraform/prod
     defaults:
       run:
         working-directory: ${{ matrix.folder }}

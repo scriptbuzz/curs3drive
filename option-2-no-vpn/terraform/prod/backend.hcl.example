@@ -1,0 +1,10 @@
+# Copy this file to backend.hcl and fill in your values, then run:
+#   terraform init -backend-config=backend.hcl
+# backend.hcl is listed in .gitignore, so it is never committed.
+# The state bucket must already exist in the production account, with versioning turned on.
+
+bucket       = "example-terraform-state-prod"
+key          = "curs3drive/option-2/prod.tfstate"
+region       = "us-east-1"
+encrypt      = true
+use_lockfile = true

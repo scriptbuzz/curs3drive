@@ -7,7 +7,7 @@
 # port range, which AWS rejects for TCP endpoints.
 #
 # Settings come from environment variables: GROUP_ID, REGION and PROFILE, and for create
-# also ENI_ID, SG_ID, NAME and PORT.
+# also ENI_ID, SG_ID, NAME, PORT and ENVIRONMENT (poc or prod, used as a tag).
 
 set -euo pipefail
 action="${1:?Use create, delete or show.}"
@@ -26,7 +26,7 @@ case "$action" in
       echo "The endpoint already exists."
       exit 0
     fi
-    tags="ResourceType=verified-access-endpoint,Tags=[{Key=Name,Value=$NAME},{Key=Project,Value=$NAME},{Key=Experiment,Value=verified-access}]"
+    tags="ResourceType=verified-access-endpoint,Tags=[{Key=Name,Value=$NAME},{Key=Project,Value=$NAME},{Key=Environment,Value=${ENVIRONMENT:-poc}}]"
     aws ec2 create-verified-access-endpoint \
       --verified-access-group-id "$GROUP_ID" \
       --endpoint-type network-interface \
